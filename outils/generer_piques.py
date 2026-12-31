@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Modélise et calcule en 3D les défenses du château : ressources/pique1..5.webp et herse.webp.
+"""Modélise et calcule en 3D les défenses du château : ressources/pique1..5.webp. Sert aussi à generer_pieges.py.
 Vrais volumes (pieux, lances, cordes, barbelés, fioles), vus sous le même angle que le château, avec lumière, ombres
 portées et contour. Chaque niveau est rendu en deux couches, derrière et devant les trolls ; la terre au pied des pieux
 est à part, en gris, pour prendre la couleur de chaque monde.
-Planche : colonnes = [objets, terre] ; lignes = [derrière, devant] (la herse a 4 temps de sortie, côte à côte)."""
+Planche : colonnes = [objets, terre] ; lignes = [derrière, devant]."""
 import numpy as np, cv2, sys
 from pathlib import Path
 from PIL import Image
@@ -15,6 +15,7 @@ R_ = np.array([.612, 0, .791]); UP = np.array([.316, .916, -.245]); F_ = np.arra
 LUM = .42 * R_ + .70 * UP + .58 * F_; LUM /= np.linalg.norm(LUM)
 CONTRE = -.8 * R_ + .45 * UP + .1 * F_; CONTRE /= np.linalg.norm(CONTRE)
 BOIS, COUPE, ACIER, NOIR, CORDE, FIL, POISON, VERRE, TERRE, PIERRE, FER, LIEGE = range(12)
+UNIS = {12: ('c98a12', 'ffd95a'), 13: ('ff5a10', 'ffe27a'), 14: ('7d1c14', 'd8402c')}      # fromage, braise, rouge
 rng = np.random.default_rng(3)
 
 class Scene:
@@ -167,22 +168,6 @@ def scene(niv):
             for u in (-74, -16, 44): fiole(sc, u, y - 15, 12, 6.6)
     return sc
 
-def scene_herse(h):
-    """la herse jaillit du sol ; h = part sortie (0 à 1)"""
-    global rng; rng = np.random.default_rng(11); sc = Scene()
-    for rang, (v, L, dec) in enumerate(((-26, 98, 0), (0, 122, .5), (26, 86, 0))):
-        for k in range(7 if rang != 1 else 6):
-            u = -84 + (k + dec) * 28 + (rng.random() - .5) * 6; l = L * (.88 + .24 * rng.random()); pen = .20 + .15 * rang + (rng.random() - .5) * .12
-            d = dirige(pen, (rng.random() - .5) * .4); d /= np.linalg.norm(d); bas = np.array([u, 0, v]) - d * l * (1 - h) - d * 8
-            c = DEVANT(u, v); H = l * .4; b = l + 8 - H; r = 4.3
-            tour(sc, bas, d, [(0, r, FER), (b, r * .85, FER)], c, 10)
-            tour(sc, bas, d, [(b - 3, r * 1.3, NOIR), (b - 2, r * 1.6, NOIR), (b + 1, r * 1.6, NOIR), (b + 2, r * 1.2, NOIR)], c, 10)
-            tour(sc, bas + d * b, d, [(0, r, ACIER), (H * .13, r * 2.1, ACIER), (H * .26, r * 1.8, ACIER), (H * .6, r * 1.1, ACIER), (H, .1, ACIER)], c, 4, plat=.55, facettes=True, phase=.25)
-            motte(sc, u, v, 10 + 3 * h, c)
-            for _ in range(3):                          # mottes soulevées par la poussée
-                a = rng.random() * 6.3; boule(sc, (u + np.cos(a) * 13, 2, v + np.sin(a) * 13), 2.5 + 2.5 * rng.random(), TERRE, c, .8, 7, 5, .3)
-    return sc
-
 # ---------- rendu ----------
 def trace(tris, proj, W, H, attr=True, sol=False):
     """tampon de profondeur ; proj : sommet -> (x, y, profondeur vers l'œil)"""
@@ -259,6 +244,7 @@ def rendu(sc, W, H, ox, oy):
         niveau = pas(-.12, .02, N[..., 1] - .18)                         # liquide sous la surface, verre au-dessus
         mat(VERRE, lerp(C('43d61c') * (.55 + .75 * dif[..., None]), C('c9f2dc') * (.5 + .6 * dif[..., None]), niveau) + (1.2 * spec ** 40)[..., None] + (.5 * (1 - np.clip(N @ F_, 0, 1)) ** 3)[..., None])
         mat(LIEGE, C('b98652') * (.45 + .8 * dif[..., None]) * np.ones_like(col))
+        for k, (c0, c1) in UNIS.items(): mat(k, lerp(C(c0), C(c1), np.clip(dif * 1.15, 0, 1)) + (.10 * spec ** 12)[..., None])
         gr = .60 + .28 * bruit(Pw[..., 0] * .5, Pw[..., 2] * .5) + .16 * bruit(Pw[..., 0] * 1.7, Pw[..., 2] * 1.7)
         mat(TERRE, (gr * (.42 + .80 * dif))[..., None] * np.ones(3)); mat(PIERRE, ((.80 + .3 * var) * (.40 + .82 * dif))[..., None] * np.ones(3))
         gris = (m == TERRE) | (m == PIERRE)
@@ -283,17 +269,10 @@ def rendu(sc, W, H, ox, oy):
     return sortie
 
 W, H, OX, OY = 220, 190, 98, 142                                          # case en unités d'écran, centre au sol
-WH, HH, OXH, OYH = 230, 230, 106, 180
 if __name__ == '__main__':
-    quoi = sys.argv[1:] or ['1', '2', '3', '4', '5', 'herse']
+    quoi = sys.argv[1:] or ['1', '2', '3', '4', '5']
     for q in quoi:
-        if q == 'herse':
-            f = Image.new('RGBA', (WH * P * 4, HH * P * 4))
-            for k, haut in enumerate((.22, .5, .8, 1)):
-                for j, i in enumerate(rendu(scene_herse(haut), WH, HH, OXH, OYH)): f.paste(i, (k * WH * P, j * HH * P))
-            f.save(RES / 'herse.webp', quality=84, method=6)
-        else:
-            rng = np.random.default_rng(3 + int(q)); a = rendu(scene(int(q)), W, H, OX, OY); f = Image.new('RGBA', (W * P * 2, H * P * 2))
-            for j, i in enumerate(a): f.paste(i, (j % 2 * W * P, j // 2 * H * P))
-            f.save(RES / f'pique{q}.webp', quality=88, method=6)
+        rng = np.random.default_rng(3 + int(q)); a = rendu(scene(int(q)), W, H, OX, OY); f = Image.new('RGBA', (W * P * 2, H * P * 2))
+        for j, i in enumerate(a): f.paste(i, (j % 2 * W * P, j // 2 * H * P))
+        f.save(RES / f'pique{q}.webp', quality=88, method=6)
         print(q, f.size, flush=True)
