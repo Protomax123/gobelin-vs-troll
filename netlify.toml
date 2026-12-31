@@ -1,0 +1,6 @@
+[build]
+  publish = "site"
+
+# la branche test : même jeu, mais nommé « Goblins TEST » sur le téléphone
+[context.test]
+  command = "python3 outils/marquer_test.py"
