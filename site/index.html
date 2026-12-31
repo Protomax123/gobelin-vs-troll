@@ -720,6 +720,17 @@ const SPR={
  mont:{m:[286,404,190.7,269.3,102.2,266.6,16,8],a:[408,422,272.0,281.3,145.3,278.9,3,3],leve:[99,-260],bas:[-139,-18],foulee:120},
  rat:{m:[200,224,133.3,149.3,69.5,135.5,16,8],a:[290,278,193.3,185.3,106.8,182.2,3,3],leve:[51,-170],bas:[-104,-58],foulee:104}
 };
+// zone touchable de chaque troll, relevée sur les dessins : des capsules [x1,y1,x2,y2,rayon] autour des pieds, y vers le haut, de la tête aux pieds
+const CORPS={
+ rasta:[[0,24,2,122,30]],punk:[[0,24,-3,119,31]],chev:[[0,24,-2,121,31]],moto:[[0,24,-9,127,32]],
+ rat:[[-42,38,24,42,27],[-4,60,-11,106,25]],mont:[[0,45,-8,158,52]]
+};
+// distance d'un point à la surface du corps (0 = dedans)
+function ecart(m,px,py){
+  const k=m.boss?1:m.t,X=(px-m.x-(m.dec||0))/k,Y=(SOL+rang(m)-py)/k;let d=1e9;
+  for(const [a,b,c,e,r] of CORPS[m.type]){const u=c-a,v=e-b,q=Math.max(0,Math.min(1,((X-a)*u+(Y-b)*v)/(u*u+v*v)));d=Math.min(d,Math.hypot(X-a-u*q,Y-b-v*q)-r)}
+  return Math.max(0,d)*k;
+}
 // éléments : la munition de niveau N porte l'élément N ; faiblesse ×1,5, résistance ×0,4
 const ELEM=['pierre','feu','piques','glace','foudre','poison'],
   NOM_ELEM={pierre:'Pierre',feu:'Feu',piques:'Piques',glace:'Glace',foudre:'Foudre',poison:'Poison'},
@@ -1272,14 +1283,16 @@ function maj(t){
   lave(t);bruler(t);pouvoirsChateau(t);vieChef(t);animer(t);vieSouffles(t);
   majPieges(t);
   for(const r of rochers){
-    r.vy+=G*ARMES[r.id].g*t;r.x+=r.vx*t;r.y+=r.vy*t;
-    const touches=trolls.filter(m=>Math.hypot(m.x-r.x,SOL-65*m.t-r.y)<r.r+42*m.t);
+    r.vy+=G*ARMES[r.id].g*t;
+    // on avance par petits pas : un tir rapide ne peut pas sauter par-dessus un troll entre deux images
+    const pas=Math.max(1,Math.ceil(Math.hypot(r.vx,r.vy)*t/8)),touches=[];
+    for(let k=0;k<pas;k++){r.x+=r.vx*t/pas;r.y+=r.vy*t/pas;for(const m of trolls)if(!touches.includes(m)&&ecart(m,r.x,r.y)<r.r)touches.push(m);if(r.id!=='arbalete'&&(touches.length||r.y>SOL-r.r))break}
     if(r.id==='arbalete'){
       for(const m of touches)if(r.perce>0&&!r.vus.includes(m)){frapper(m,r.d,r.elem);m.crit=r.crit;r.vus.push(m);r.perce--;bang.push({x:r.x,y:r.y,z:22,t:.25})}
       if(r.perce<=0||r.y>SOL-4)r.fini=true;
     }else if(touches.length||r.y>SOL-r.r){
       r.fini=true;motte(r.x,Math.min(r.y+r.r,SOL-4),r.id==='mortier'?22:12,r.id==='mortier'?1.3:1);if(brule(r.type))eclaboussure(r.x,Math.min(r.y,SOL-12),gabarit(r));else if(r.type>4)gerbe(r.x,Math.min(r.y,SOL-12),r.type);const z=r.id==='mortier'?115:r.r*(palier('catapulte',0)>2?4.5:3),vue=Math.max(32,Math.min(78,z*.45));bang.push({x:r.x,y:r.y,z:vue,t:.3});
-      for(const m of trolls)if(Math.hypot(m.x-r.x,SOL-65*m.t-r.y)<z+20*m.t){frapper(m,r.d,r.elem);m.crit=r.crit}
+      for(const m of trolls)if(touches.includes(m)||Math.hypot(m.x-r.x,SOL-65*m.t-r.y)<z+20*m.t){frapper(m,r.d,r.elem);m.crit=r.crit}
     }
   }
   rochers=rochers.filter(r=>!r.fini&&r.x<1100&&r.x>-100);
@@ -1480,7 +1493,7 @@ function lave(t){
     r.vx+=(dx/l*700-r.vx)*k;r.vy+=(dy/l*700-r.vy)*k;r.x+=r.vx*t;r.y+=r.vy*t;
     if(Math.hypot(r.tx-r.x,r.ty-r.y)<30||r.y>SOL-10||r.age>2.5){
       r.fini=true;bang.push({x:r.x,y:r.y,z:58,t:0});
-      for(const q of trolls)if(Math.hypot(q.x-r.x,SOL-65*q.t-r.y)<80+20*q.t)frapper(q,degatsGob('bazooka'));
+      for(const q of trolls)if(Math.hypot(q.x-r.x,SOL-65*q.t-r.y)<80+20*q.t||ecart(q,r.x,r.y)<20)frapper(q,degatsGob('bazooka'));
     }
   }
   fusees=fusees.filter(r=>!r.fini);
