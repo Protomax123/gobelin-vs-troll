@@ -148,6 +148,7 @@ button:disabled{opacity:.45}
 #menu.fin .victoire.livre button.coin:disabled{filter:grayscale(1) brightness(.8);opacity:.7}
 .coin:disabled::after{content:"🔒";position:absolute;right:.6cqw;top:.9cqw;font-size:2.1cqw}
 .livre .image{left:11%;width:19.5%;top:43%;height:28%;display:flex;justify-content:center;align-items:flex-end}
+.scene .valeur{display:flex;justify-content:flex-start;align-items:center;gap:.7cqw;font-size:2cqw;font-weight:900;color:#fff3d8;text-shadow:0 2px 0 #2a1a14}.scene .valeur i{font-style:normal;font-size:1.4cqw;color:#f0a228}.scene .valeur b{color:#9be05a}
 .livre .chasse{left:11%;width:19.5%;top:71.6%;height:6%;display:flex;align-items:center;justify-content:center;gap:.8cqw;white-space:nowrap;background:#3a2016;border:.2cqw solid #a4561a;border-radius:3cqw;color:#fff3d8;font-size:1.6cqw}
 .livre .chasse b{color:#ffd34d}
 .livre .chasse span{font-size:1.35cqw}
@@ -320,14 +321,17 @@ function fiche(i){
   ouvrir(nom,vagues+' vagues à repousser'+(chef?', avec le troll des montagnes à la fin.':'.')+(TERRE[monde(i)]?' Ici, les trolls résistent '+['','au feu','à la glace','au poison'][monde(i)]+'.':' Glisse le doigt vers l’arrière, puis lâche pour tirer.'));
   const r=el('div','',contenu,'rang');bouton('Défendre',()=>nouvelle(i),r,'combat');bouton('Atelier',()=>atelier(()=>fiche(i),'Retour'),r);bouton('Livre des trolls',()=>livre(()=>fiche(i)),r);bouton('Retour à la carte',aventure,r);
 }
+// un gobelin a un seul niveau, de 1 à 6, qui améliore tout à la fois : une valeur par niveau
+// deg = dégâts en plus de la base, taille = portée ou rayon, nb = nombre de tirs, rec = recharge en secondes
 const GOBS={
- cracheur:{nom:'Seb',prix:60,base:25,pas:4,pistes:['Dégâts de feu','Portée du jet','Temps de recharge']},
- kamikaze:{nom:'Bombe-Fou',prix:125,base:30,pas:4,pistes:['Puissance du baril','Taille de l’explosion','Temps de recharge']},
- fronde:{nom:'Lance-Pierre',prix:100,base:22,pas:3,pistes:['Dégâts du nuage','Nombre de graines','Temps de recharge']},
- bazooka:{nom:'Bazooka',prix:200,base:20,pas:3,pistes:['Dégâts des fusées','Nombre de fusées','Temps de recharge']},
- helico:{nom:'Looping',prix:250,base:35,pas:4,pistes:['Dégâts de l’explosion','Nombre de caisses','Temps de recharge']}
+ cracheur:{nom:'Seb',prix:60,base:0,deg:[1,2,3,4,5,6],taille:[70,92,114,128,142,156],nb:[6,18,18,18,18,18],rec:[25,21,17,15,13,11],stats:[['Dégâts de feu','deg'],['Portée du jet','taille'],['Recharge','rec']]},
+ kamikaze:{nom:'Bombe-Fou',prix:125,base:3,deg:[0,2,4,6,8,11],taille:[140,165,190,215,240,265],nb:[1,1,1,1,1,1],rec:[30,28,26,24,22,20],stats:[['Dégâts du baril','deg'],['Taille de l’explosion','taille'],['Recharge','rec']]},
+ fronde:{nom:'Lance-Pierre',prix:100,base:3,deg:[0,2,4,6,8,10],nb:[1,2,2,3,3,4],rec:[22,20,19,17,16,14],stats:[['Dégâts du nuage','deg'],['Graines','nb'],['Recharge','rec']]},
+ bazooka:{nom:'Bazooka',prix:200,base:3,deg:[0,1,2,4,5,7],nb:[3,3,4,4,5,6],rec:[20,18,17,15,14,12],stats:[['Dégâts par fusée','deg'],['Fusées','nb'],['Recharge','rec']]},
+ helico:{nom:'Looping',prix:250,base:5,deg:[0,2,4,6,8,11],nb:[1,1,2,2,3,3],rec:[35,33,31,28,26,23],stats:[['Dégâts par caisse','deg'],['Caisses','nb'],['Recharge','rec']]}
 };
-const COUTS=[[75,200],[100,250],[125,300]],ICONES=['ic_deg','ic_por','ic_rec'];
+const COUTS_NIV=[150,300,600,1000,1600],ICONES=['ic_deg','ic_por','ic_rec'];
+const niv6=id=>Math.min(6,(S0.niveaux||{})[id]||1),stat=(id,k,n=niv6(id))=>GOBS[id][k][n-1];
 // anciennes sauvegardes : les achats précédents deviennent des niveaux
 if(!S0.paliers){S0.paliers={};for(const [id,g,i] of [['lave','cracheur',0],['salve','bazooka',1],['culasse','bazooka',2],['gros_baril','kamikaze',1],['meche','kamikaze',2]])if(a(id))(S0.paliers[g]=S0.paliers[g]||[1,1,1])[i]=2}
 if(!S0.paliers.catapulte)S0.paliers.catapulte=[a('feu')?3:a('gros')||a('lourd')?2:1,a('equipe')?3:a('treuil')?2:1,a('triple')?3:a('double')?2:1];
@@ -335,13 +339,12 @@ if(!S0.paliers.chateau)S0.paliers.chateau=[a('repar')?3:a('planches')?2:1,a('hui
 if(!S0.equipe)S0.equipe=['cracheur','kamikaze','fronde','bazooka'].filter(a).slice(0,3);
 const paliers=id=>S0.paliers[id]||[1,1,1],palier=(id,i)=>paliers(id)[i];
 const niveauGob=id=>paliers(id).reduce((u,v)=>u+v)-2;
-const deux=()=>a('cracheur2')||niveauGob('cracheur')>=4;
-// Seb a 6 niveaux par piste, les autres gobelins encore 3
-const COUTS_SEB=[[75,200,450,800,1200],[100,250,500,900,1300],[125,300,550,1000,1500]],RECHARGE_SEB=[25,21,17,15,13,11];
-const maxGob=id=>id==='cracheur'?6:3,totalGob=id=>paliers(id).reduce((u,v)=>u+v);
-const lookSeb=()=>Math.min(6,1+Math.floor((totalGob('cracheur')-3)/3));
-const porteeSeb=()=>{const p=palier('cracheur',1);return p<=3?70+22*(p-1):114+14*(p-3)};
-const recharger=id=>id==='cracheur'?RECHARGE_SEB[palier(id,2)-1]:GOBS[id].base-GOBS[id].pas*(palier(id,2)-1);
+// sauvegardes à 3 pistes : elles deviennent un niveau, et l'or dépensé en trop est rendu
+for(const id of Object.keys(GOBS)){const q=S0.paliers[id];if(!q)continue;
+  const C=id==='cracheur'?[[75,200,450,800,1200],[100,250,500,900,1300],[125,300,550,1000,1500]]:[[75,200],[100,250],[125,300]],achats=q.reduce((u,v)=>u+v)-3;
+  const n=Math.min(6,1+(id==='cracheur'?Math.floor(achats/3):achats)),paye=q.reduce((u,v,i)=>u+C[i].slice(0,v-1).reduce((a,b)=>a+b,0),0);
+  S0.or+=Math.max(0,paye-COUTS_NIV.slice(0,n-1).reduce((a,b)=>a+b,0));(S0.niveaux=S0.niveaux||{})[id]=n;delete S0.paliers[id];sauver()}
+const lookSeb=()=>niv6('cracheur'),deux=()=>niv6('cracheur')>=2,porteeSeb=()=>stat('cracheur','taille'),recharger=id=>stat(id,'rec');
 
 const POS_CARTES={cracheur:[148,230],kamikaze:[585,230],fronde:[1022,230],bazooka:[1460,230],helico:[1460,590]};
 function scene(fond,alt){
@@ -361,7 +364,7 @@ function gobelins(retour){
   toucher(s,'Réglages',1640,40,315,95,reglages);
   for(const [id,[px,py]] of Object.entries(POS_CARTES)){
     if(!a(id)){calque(s,'voile','',px+45,py+22,302,245);calque(s,'prix',GOBS[id].prix+' or',px+105,py+205,180,50)}
-    else if(S0.equipe.includes(id))calque(s,'coche','Équipé',px+235,py+22,125,42);
+    else{calque(s,'niv','Nv. '+niv6(id),px+28,py+22,112,42);if(S0.equipe.includes(id))calque(s,'coche','Équipé',px+235,py+22,125,42)}
     toucher(s,GOBS[id].nom,px,py,392,325,()=>detail(id,retour));
   }
   [['Kamikaze',148],['Sapeur',585],['Roi Rat',1022]].forEach(([n,px])=>toucher(s,n+', verrouillé',px,590,392,325,()=>bulle(n+' : bientôt disponible')));
@@ -376,7 +379,7 @@ function entete(s,retour){
   calque(s,'compteur','',1500,60,108,52).textContent=S0.or;
   toucher(s,'Réglages',1640,40,315,95,reglages);
 }
-const FICHE={y:460,pas:141,icone:[1013,113],nom:[1143,0,350,38],x:[1198,1320,1442],cy:72,d:54,ep:12,cout:[100,30,98],choix:[1005,-6,495,138]};
+const FICHE={y:460,pas:141,icone:[1013,113],nom:[1143,0,350,38],cy:72,ep:12,cout:[100,30,98],choix:[1005,-6,495,138]};
 // les armes ont 6 niveaux : pastilles plus serrées
 const FICHE6={...FICHE,x:[1172,1232,1292,1352,1412,1472],d:48};
 function pistes(s,noms,icones,p,couts,ouvert,choix,ici,D=FICHE){
@@ -437,26 +440,39 @@ function detailArme(id,retour,choix){
   if(id==='catapulte'&&niveauGob(id)<4)calque(s,'coche','Niveau 4 : un tir sur 4 est géant',500,0,540,40).style.top='89.8%';
   toucher(s,'Fermer',1513,262,75,68,()=>armes(retour));
 }
-function detail(id,retour,choix){
-  const G0=GOBS[id],s=scene('ec_fiche',G0.nom),revenir=()=>gobelins(retour),ici=c=>detail(id,retour,c),recrue=a(id);
-  const p=paliers(id);
-  const max=maxGob(id),couts=max===6?COUTS_SEB:COUTS;
-  if(choix===undefined)choix=Math.max(0,p.findIndex(v=>v<max));
+function detail(id,retour){
+  const G0=GOBS[id],s=scene('ec_fiche',G0.nom),ici=()=>detail(id,retour),recrue=a(id),n=niv6(id),max=n>=6;
   entete(s,retour);
   calque(s,'titrefiche',G0.nom,770,246,460,78);
   calque(s,'portrait','',456,368,522,576);
   if(id==='cracheur')image(s,'seb'+lookSeb()+'_crache',480,395,475,455,'contenir');else image(s,'p_'+id,490,400,455,455);
-  calque(s,'ruban',recrue?'Niveau '+niveauGob(id):'À recruter',575,850,260,55);
-  pistes(s,G0.pistes,ICONES,p,couts,recrue,choix,ici,max===6?FICHE6:FICHE);
-  achat(s,id,p,couts,recrue,G0.prix,choix,'RECRUTER',()=>{S0.acquis.push(id);if(S0.equipe.length<4)S0.equipe.push(id)},ici,undefined,max);
+  calque(s,'ruban',recrue?'Niveau '+n:'À recruter',575,850,260,55);
+  // les 6 niveaux sur une seule ligne
+  const X=k=>1052+k*77;
+  for(let k=0;k<5;k++)calque(s,'piste'+(recrue&&k<n-1?' faite':''),'',X(k),484,77,12);
+  for(let k=0;k<6;k++){const fait=recrue&&k<n,proche=recrue&&k===n,d=proche?70:60;
+    calque(s,'pas'+(fait?' faite':proche?' proche':''),fait||proche?k+1:'🔒',X(k)-d/2,490-d/2,d,d)}
+  // ce que donne le niveau, et ce que donnera le suivant
+  G0.stats.forEach(([nom,k],i)=>{
+    const y=552+i*104,v=m=>k==='deg'?(G0.base+stat(id,k,m))*25:stat(id,k,m)+(k==='rec'?' s':'');
+    image(s,k==='deg'?'ic_deg':k==='rec'?'ic_rec':'ic_por',1013,y,92,92,'icone');
+    calque(s,'nom',nom,1122,y+4,380,38);
+    const l=calque(s,'valeur',recrue?v(n):v(1),1122,y+42,380,48);
+    if(recrue&&!max&&v(n+1)!==v(n)){el('i','➜',l);el('b',v(n+1),l)}
+  });
+  const prix=!recrue?G0.prix:max?0:COUTS_NIV[n-1];
+  const b=toucher(s,'',1085,915,330,75,()=>{S0.or-=prix;
+    if(recrue)(S0.niveaux=S0.niveaux||{})[id]=n+1;else{S0.acquis.push(id);if(S0.equipe.length<4)S0.equipe.push(id)}
+    sauver();ici()},'vert',!recrue?'RECRUTER · '+prix:max?'NIVEAU MAX':'NIVEAU '+(n+1)+' · '+prix);
+  b.disabled=recrue&&max||S0.or<prix;
   if(recrue){
+    if(n>1){const rendu=COUTS_NIV[n-2];toucher(s,'Redescendre d’un niveau et récupérer '+rendu+' pièces',1085,1003,330,66,()=>{S0.niveaux[id]=n-1;S0.or+=rendu;sauver();ici()},'petit','− 1 NIVEAU · +'+rendu)}
     const eq=S0.equipe.includes(id),plein=!eq&&S0.equipe.length>=4;
-    const e=toucher(s,'',640,915,330,75,()=>{if(eq)S0.equipe.splice(S0.equipe.indexOf(id),1);else S0.equipe.push(id);sauver();ici(choix)},'petit',eq?'Retirer de l’équipe':plein?'Équipe complète':'Mettre dans l’équipe');
+    const e=toucher(s,'',640,915,330,75,()=>{if(eq)S0.equipe.splice(S0.equipe.indexOf(id),1);else S0.equipe.push(id);sauver();ici()},'petit',eq?'Retirer de l’équipe':plein?'Équipe complète':'Mettre dans l’équipe');
     e.disabled=plein;
+    if(id==='cracheur'&&!max)calque(s,'coche','Niveau '+(n+1)+' : nouveau look'+(n===1?' et un 2e Seb':''),450,0,600,40).style.top='89.8%';
   }
-  if(id==='cracheur'&&recrue&&lookSeb()<6){const n=3*lookSeb()+3-totalGob(id);
-    calque(s,'coche',(n>1?'Dans '+n+' achats':'Au prochain achat')+' : nouveau look'+(deux()?'':' et un 2e Seb'),450,0,600,40).style.top='89.8%'}
-  toucher(s,'Fermer',1513,262,75,68,revenir);
+  toucher(s,'Fermer',1513,262,75,68,()=>gobelins(retour));
 }
 const FORTS=['Base de bois','Bois renforcé','Plaques de métal','Mur de pierre','Chaudron de lave','Château à tours','Forteresse d’obsidienne'];
 const COUTS_FORT=[[75,200,400,700,1000,1500],[110,250,400,700,1000,1500],[140,300,450,700,1000,1500]];
@@ -1174,7 +1190,7 @@ function visee(n){
 }
 function vol(t){
   if(helico){
-    const q=helico;q.t+=t;const total=palier('helico',1);
+    const q=helico;q.t+=t;const total=stat('helico','nb');
     while(q.cibles.length<total)q.cibles.push(visee(q.cibles.length));
     const fin=MONTEE+(total-1)*ENTRE,lisse=u=>u*u*(3-2*u);
     if(q.t<MONTEE){const u=lisse(q.t/MONTEE);q.x=DEPART[0]+(q.cibles[0]-DEPART[0])*u;q.y=DEPART[1]+(HY-DEPART[1])*Math.sin(u*Math.PI/2)}
@@ -1186,14 +1202,14 @@ function vol(t){
     c.t+=t;const u=Math.min(1,c.t/CHUTE);c.y=c.y0+(SOL-22-c.y0)*u*u;c.a=Math.sin(c.t*9)*.18;
     if(u>=1){
       c.fini=true;crateres.push({x:c.x,t:0});bang.push({x:c.x,y:SOL-35,z:62,t:0,bois:true});
-      for(const o of trolls)if(Math.abs(o.x-c.x)<135)frapper(o,5+Math.floor(d/2)+3*(palier('helico',0)-1));
+      for(const o of trolls)if(Math.abs(o.x-c.x)<135)frapper(o,5+Math.floor(d/2)+stat('helico','deg'));
     }
   }
   caisses=caisses.filter(c=>!c.fini);
   for(const e of crateres)e.t+=t;crateres=crateres.filter(e=>e.t<4);
 }
 function pose(q){
-  const total=palier('helico',1),fin=MONTEE+(total-1)*ENTRE;
+  const total=stat('helico','nb'),fin=MONTEE+(total-1)*ENTRE;
   if(q.t<.25)return 0;if(q.t<.75)return 1;if(q.t<MONTEE)return 2;
   if(q.t<fin+.3)return((q.t-MONTEE)%ENTRE)<.25?3:4;
   return 5;
@@ -1203,7 +1219,7 @@ function airs(){
   const i=I.he;
   for(const c of caisses){const q=I.he_caisse;if(!q.width)continue;x.save();x.translate(c.x,c.y);x.rotate(c.a);x.drawImage(q,-27,-27*q.height/q.width,54,54*q.height/q.width);x.restore()}
   if(helico&&i.width){
-    const q=helico,n=pose(q),c=i.width/6,l=165,hh=l*i.height/c,total=palier('helico',1),retour=q.n>=total&&q.t>MONTEE+(total-1)*ENTRE+.35;
+    const q=helico,n=pose(q),c=i.width/6,l=165,hh=l*i.height/c,total=stat('helico','nb'),retour=q.n>=total&&q.t>MONTEE+(total-1)*ENTRE+.35;
     x.save();x.translate(q.x,q.y+Math.sin(q.t*14)*2.5);if(retour)x.scale(-1,1);x.drawImage(i,n*c,0,c,i.height,-l/2,-hh/2,l,hh);x.restore();
   }
 }
@@ -1212,7 +1228,7 @@ function lave(t){
   for(const g of Object.values(pouvoir))g.cd=Math.max(0,g.cd-t);
   const f=pouvoir.cracheur,z=pouvoir.bazooka,k=pouvoir.fronde;
   if(k&&k.t>=0){
-    k.t+=t;const total=palier('fronde',1);
+    k.t+=t;const total=stat('fronde','nb');
     while(k.n<total&&k.t>.8+k.n*.55){
       const o=cible(k.n),T=.7,[sx,sy]=pos(270,282);
       const tx=o?Math.max(mur()+40,o.x-(o.x>arret(o)?o.v*T:0)):430+k.n*130,ty=SOL-15;
@@ -1229,11 +1245,11 @@ function lave(t){
   for(const q of ronces){
     q.t+=t;
     if(q.t<RONCES){for(const o of trolls)if(Math.abs(o.x-q.x)<70)o.stop=Math.max(o.stop||0,o.boss?0:.1)}
-    else if(!q.boum){q.boum=true;secousse=Math.max(secousse,.15);for(const o of trolls)if(Math.abs(o.x-q.x)<115)frapper(o,3+Math.floor(d/2)+3*(palier('fronde',0)-1),'poison')}
+    else if(!q.boum){q.boum=true;secousse=Math.max(secousse,.15);for(const o of trolls)if(Math.abs(o.x-q.x)<115)frapper(o,3+Math.floor(d/2)+stat('fronde','deg'),'poison')}
   }
   ronces=ronces.filter(q=>q.t<RONCES+.9);
   if(f&&f.t>=0){
-    f.t+=t;const total=(palier('cracheur',0)>1?9:6)*(deux()?2:1),pas=1.1/total;
+    f.t+=t;const total=stat('cracheur','nb'),pas=1.1/total;
     while(f.n<total&&f.t>.9+f.n*pas){
       const vise=f.n%2===0&&trolls.length?trolls[Math.floor(Math.random()*trolls.length)].x-40:mur()+80+Math.random()*560;
       meteores.push({x:Math.max(mur()+40,Math.min(930,vise))-150,y:-30,vx:200,vy:(SOL+10)/.75});f.n++;
@@ -1241,7 +1257,7 @@ function lave(t){
     if(f.t>DUREE)f.t=-1;
   }
   if(z&&z.t>=0){
-    z.t+=t;const total=3+(palier('bazooka',1)-1);
+    z.t+=t;const total=stat('bazooka','nb');
     while(z.n<total&&z.t>.3+z.n*.22){
       const o=cible(z.n);
       const [bx,by]=pos(330,272);fusees.push({x:bx,y:by,vx:420,vy:-260,age:0,n:z.n,tx:o?o.x:520+z.n*90,ty:o?SOL-65*o.t:SOL-20});z.n++;
@@ -1252,7 +1268,7 @@ function lave(t){
     m.x+=m.vx*t;m.y+=m.vy*t;
     if(m.y>SOL-20){
       m.fini=true;bang.push({x:m.x,y:SOL-15,z:Math.min(58,porteeSeb()*.55),t:.45,c:teinteSeb()});
-      for(const o of trolls)if(Math.abs(o.x-m.x)<porteeSeb())frapper(o,Math.floor(d/4)+palier('cracheur',0),'feu');
+      for(const o of trolls)if(Math.abs(o.x-m.x)<porteeSeb())frapper(o,Math.floor(d/4)+stat('cracheur','deg'),'feu');
     }
   }
   meteores=meteores.filter(m=>!m.fini);
@@ -1262,15 +1278,15 @@ function lave(t){
     r.vx+=(dx/l*700-r.vx)*k;r.vy+=(dy/l*700-r.vy)*k;r.x+=r.vx*t;r.y+=r.vy*t;
     if(Math.hypot(r.tx-r.x,r.ty-r.y)<30||r.y>SOL-10||r.age>2.5){
       r.fini=true;bang.push({x:r.x,y:r.y,z:58,t:0});
-      for(const q of trolls)if(Math.hypot(q.x-r.x,SOL-65*q.t-r.y)<60+20*q.t)frapper(q,3+Math.floor(d/3)+2*(palier('bazooka',0)-1));
+      for(const q of trolls)if(Math.hypot(q.x-r.x,SOL-65*q.t-r.y)<60+20*q.t)frapper(q,3+Math.floor(d/3)+stat('bazooka','deg'));
     }
   }
   fusees=fusees.filter(r=>!r.fini);
   for(const b of tonneaux){
     b.x+=270*t;b.d+=270*t;
     if(b.x>900||trolls.some(o=>Math.abs(o.x-b.x)<45*o.t)){
-      b.fini=true;explosions.push({x:b.x,t:0});bang.push({x:b.x,y:SOL-45,z:Math.min(90,70*(1+.1*(palier('kamikaze',1)-1))),t:0,bois:true});
-      for(const o of trolls)if(Math.abs(o.x-b.x)<140+50*(palier('kamikaze',1)-1))frapper(o,3+Math.floor(d/2)+3*(palier('kamikaze',0)-1));
+      b.fini=true;explosions.push({x:b.x,t:0});bang.push({x:b.x,y:SOL-45,z:66+4*niv6('kamikaze'),t:0,bois:true});
+      for(const o of trolls)if(Math.abs(o.x-b.x)<stat('kamikaze','taille'))frapper(o,3+Math.floor(d/2)+stat('kamikaze','deg'));
     }
   }
   tonneaux=tonneaux.filter(b=>!b.fini);
@@ -1278,7 +1294,6 @@ function lave(t){
 }
 function barils(){
   if(I.roule.width)for(const b of tonneaux)x.drawImage(I.roule,(Math.floor(b.d/32)%7)*150,0,150,155,b.x-50,SOL-92,100,103);
-  const k=1+.18*(palier('kamikaze',1)-1);
   const fr=pouvoir.fronde;
   for(const q of ronces){
     if(q.t<RONCES){const k=Math.min(1,q.t*5);if(I.lp_plante.width){const l=150*k,hh=l*I.lp_plante.height/I.lp_plante.width;x.drawImage(I.lp_plante,q.x-l/2,SOL+10-hh,l,hh)}}
@@ -1289,7 +1304,7 @@ function barils(){
   for(const q of graines){x.save();x.translate(q.x,q.y);x.rotate(q.x/25);if(I.lp_graine.width)x.drawImage(I.lp_graine,-17,-15,34,30);x.restore()}
   if(fr&&fr.t>=0&&I.lp.width)surRempart(()=>{
     // poses : saisir, bander, crier, lâcher, suivre le geste, recharger
-    const total=palier('fronde',1),fin=.8+(total-1)*.55;let n;
+    const total=stat('fronde','nb'),fin=.8+(total-1)*.55;let n;
     if(fr.t<.25)n=0;else if(fr.t<fin+.15){const u=(fr.t-.25)%.55;n=u<.2?1:u<.55?2:3;if(fr.t>=.8&&(fr.t-.8)%.55<.15)n=3}else n=fr.t<fin+.45?4:5;
     const c=I.lp.width/6,e=.37*296/c;x.drawImage(I.lp,n*c,0,c,I.lp.height,228-55,366-313*.37,c*e,I.lp.height*e);
   });
