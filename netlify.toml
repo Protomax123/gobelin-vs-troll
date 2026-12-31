@@ -1,6 +1,9 @@
 [build]
   publish = "site"
 
-# la branche test : même jeu, mais nommé « Goblins TEST » sur le téléphone
+# le site de test (aperçu de la demande de fusion test -> main) : même jeu, nommé « Goblins TEST » sur le téléphone
+[context.deploy-preview]
+  command = "python3 outils/marquer_test.py"
+
 [context.test]
   command = "python3 outils/marquer_test.py"
