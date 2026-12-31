@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Relief des planches de trolls et du chef : ressources/trolls/<planche>_r.webp.
+"""Relief du chef : ressources/trolls/<planche>_r.webp. Les trolls sont faits par generer_trolls.py, avec le même calcul.
 Trois bandes grises l'une sous l'autre, à mi-taille : normale x, normale y, creux. Le jeu s'en sert pour éclairer chaque image."""
 import sys, cv2, numpy as np
 from pathlib import Path
 from PIL import Image
 from generer_gobelins import dome
 R = Path(__file__).resolve().parent.parent / 'ressources'; D = R / 'trolls'
-P = {'marche': ('troll_rasta_marche.webp', 20), **{f'{n}_m': (f'troll_{n}_marche.webp', 16 if n == 'mont' else 20) for n in ('punk', 'chev', 'rat', 'moto', 'mont')},
-     'punk_a': ('trolls/punk_a.png', 8), 'chev_a': ('trolls/chev_a.png', 8), 'rat_a': ('trolls/rat_a.png', 8), 'moto_a': ('trolls/moto_a.png', 7), 'mont_a': ('trolls/mont_a.png', 8),
-     'pose': ('trolls/pose.png', 1), **{f'chef{k}': (f'trolls/chef{k}.png', 1) for k in range(4)}}
+P = {f'chef{k}': (f'trolls/chef{k}.png', 1) for k in range(4)}
 
 def normales(c, s):
     """s : taille du personnage par rapport aux gobelins (420 pixels)"""
