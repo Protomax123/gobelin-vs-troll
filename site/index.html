@@ -593,7 +593,7 @@ function livre(retour,choix='rasta',w=dernierOuvert()){
   const r=el('div','',v,'rang');bouton('Fermer',retour,r);
 }
 // pouvoirs du château : un par ligne, débloqué au 4e achat ; bouton en haut de l'écran
-const POUVOIRS_C=[{id:'lave',ligne:0,recharge:45,px:400},{id:'herse',ligne:1,recharge:30,px:480},{id:'fosse',ligne:2,recharge:60,px:560}],PY=136;
+const POUVOIRS_C=[{id:'lave',ligne:0,recharge:45,px:565},{id:'herse',ligne:1,recharge:30,px:645},{id:'fosse',ligne:2,recharge:60,px:725}],PY=136;
 const neufChateau=()=>({lave:{cd:0,t:0},herse:{cd:0,t:0},fosse:{cd:0,t:0}});
 let cp=neufChateau(),chutes=[];
 const debloque=p=>fort(p.ligne)>=4,barbele=m=>fort(1)>=5&&m.x<arret(m)+110;
@@ -659,7 +659,21 @@ function boutonsChateau(){
 // le chef gobelin : il commande depuis le rempart, et dit des bêtises selon le monde
 const REPLIQUES={"debut":[["TROLLS ! Beaucoup ! Au moins… plein !","Debout les gars ! Sauf toi, t’es un tonneau.","Moi chef ! Moi avoir couronne ! Vous tirer !","Personne toucher mon château ! C’est à moi !"],["Chaud ici ! Moi transpirer des oreilles.","Trolls rouges ! Eux très cuits déjà !","Attention la lave ! Elle mord les pieds.","Moi mettre crème solaire. Puis défendre."],["Brrr ! Mes crottes de nez gèlent !","Trolls violets ! Eux avoir très froid aussi ?","Qui a léché le canon ? Encore collé !","Moi pas trembler. C’est la couronne qui danse."],["Jungle ! Moi déjà perdu. Château où ?","Trolls jaunes ! Pas les manger, pas des bananes.","Vieilles ruines ! Comme grand-mère gobeline.","Silence ! Moi entendre un troll. Ou mon ventre."]],"calme":[["Moi compter trolls : un, deux, beaucoup.","Couronne gratte. Mais chef gratte pas.","Si château tombe, moi dire : pas moi.","Tirer devant ! Devant c’est là-bas."],["Moi cuire œuf sur ma tête. Miam.","Volcan faire prout. Pas moi, volcan !","Sol brûlant ! Moi danser pour défendre.","Qui a mis mes chaussettes dans la lave ?"],["Neige jaune pas bonne. Moi testé.","Moi faire bonhomme de neige. Lui sergent.","Mes oreilles : deux glaçons verts.","Feu de camp ? Non ? Moi brûler chaise."],["Perroquet m’a traité de moche. Perroquet vrai.","Liane ! Serpent ! Non, liane. Non, SERPENT !","Moi parler singe maintenant. Ouh ouh.","Champignon bleu pas bon. Château bouge."]],"joie":[["GAGNÉ ! Moi génie ! Vous aussi un peu.","Trolls partis ! Moi leur faire peur avec figure.","Victoire ! Double soupe de cailloux !"],["Gagné ! Trolls bien grillés !","Moi plus fort que volcan !","Youpi ! Aïe, sol chaud, aïe !"],["Gagné ! Moi plus sentir mes pieds !","Trolls congelés ! Pour dîner plus tard.","Victoire ! Câlin pour avoir chaud !"],["Gagné ! Moi roi de la jungle !","Trolls rentrés dans les buissons !","Victoire ! Banane pour tout le monde !"]],"panique":[["AAAH ! Mur faire crac ! Pas bon crac !","Maman !! Euh… soldats !!","Réparer ! Avec salive ! Vite !"],["AAAH ! Château fondre comme fromage !","Trop chaud, trop trolls, trop tout !","Moi démissionner ! Non, moi chef. Zut."],["AAAH ! Mur casser comme glaçon !","Couronne pas protéger ! Qui a dit oui ?","Moi me cacher sous la neige !"],["AAAH ! Ruines ! Pas NOUS ruines !","Liane ! Sauver moi en premier !","Château perdre ses dents !"]],"boss":[["Oh. Gros. Très gros. Trop gros."],["Gros caillou qui marche ! Tirer, tirer !"],["Montagne venir à nous. Impoli !"],["Arbre qui tape ! Moi pas aimer arbre."]],"bosstue":[["Gros tombé ! C’est moi, hein. Moi."],["Boum le gros ! Moi garder sa dent."],["Avalanche finie ! Moi héros."],["Timber ! Gros arbre par terre !"]],"lave":[["Soupe chaude pour les moches !"],["Encore de la lave ? Ici gratuit !"],["Chauffage pour trolls ! De rien !"],["Barbecue dans la forêt !"]],"herse":[["Coucou les fesses !"],["Surprise qui pique, tout rouge !"],["Glaçons pointus, cadeau !"],["Plante carnivore en fer !"]],"fosse":[["Toc toc. Trou."],["Descendez, plus chaud en bas !"],["Glissade ! Pas de remontée !"],["Terrier à trolls ! Bon voyage !"]],"perdu":[["Moi avoir un plan : recommencer."],["Château trop cuit. Moi pas faute."],["Château en glaçons. Moi vouloir soupe."],["Jungle manger château. Vilaine jungle."]]};
 // pieds du chef sur chaque dessin de rempart
-const CHEF_PIEDS=[[246,344],[248,310],[248,310],[256,308],[228,352],[228,348]];
+const CHEF_PIEDS=[[186,336],[196,301],[198,283],[204,286],[208,339],[206,340]];
+// haut du parapet avant de chaque rempart, relevé sur les dessins : il repasse devant les pieds du chef
+const PARAPET=[
+ [140,337,150,336,166,336,168,330,172,318,177,330,181,333,193,330,212,326,218,326,219,319,224,307,230,318,244,319,258,316],
+ [154,303,175,302,179,301,184,292,188,299,192,284,197,295,202,281,206,291,211,277,215,287,221,259,228,280,231,271,240,282],
+ [150,285,175,284,185,282,189,269,194,282,196,279,200,262,204,278,205,276,209,261,214,275,218,261,222,273,229,241,236,261,246,262],
+ [158,269,166,265,176,268,176,281,185,274,194,276,194,284,196,284,196,271,207,267,216,269,216,279,218,278,218,263,228,259,237,262,237,273,248,277],
+ [165,324,173,325,186,334,186,328,193,326,200,328,200,338,201,332,209,329,215,331,215,339,216,327,225,324,233,326,233,333,235,321,244,316,252,319,252,329,260,325],
+ [159,326,164,311,169,326,176,331,181,321,185,328,190,333,195,317,200,330,204,338,207,328,210,338,214,330,220,328,225,314,230,327,236,315,239,325,252,325]];
+function parapetDevant(g){
+  const v=murVisuel(),pts=PARAPET[v],[cx]=CHEF_PIEDS[v],[w,hh]=FORT[v],n=pts.length;
+  g.save();g.beginPath();g.rect(cx-42,0,84,540);g.clip();
+  g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<n;k+=2)g.lineTo(pts[k],pts[k+1]);g.lineTo(pts[n-2],pts[n-1]+55);g.lineTo(pts[0],pts[1]+55);g.closePath();g.clip();
+  img('fort'+v,-8,BAS-hh*EF,w*EF,g);g.restore();
+}
 const chef={pose:0,t:0,texte:'',bt:0,pause:6,alarme:false,fete:0,dernier:{}};
 function replique(k){
   const l=REPLIQUES[k][monde(niv)];let i=Math.floor(Math.random()*l.length);
@@ -680,16 +694,17 @@ function dessinChef(g=x){
   const e=pose===2?Math.max(0,1-saut/5)*.12:0;
   if(enJeu)ombre(cx,cy-3,46-saut,.5);
   g.drawImage(I[relief('chef'+pose)],cx-L*(1+e)/2+tremble,cy-H*(1-e)-saut,L*(1+e),H*(1-e));
+  parapetDevant(g);
 }
 function bulleChef(){
   if(chef.bt<=0||!chef.texte)return;
-  const [cx,cy]=CHEF_PIEDS[murVisuel()],max=216;
+  const [cx,cy]=CHEF_PIEDS[murVisuel()],max=250;
   x.save();x.font='bold 18px ui-rounded,Trebuchet MS,sans-serif';x.textAlign='center';x.textBaseline='middle';
   const lignes=[''];
   for(const mot of chef.texte.split(' ')){const essai=(lignes[lignes.length-1]+' '+mot).trim();
     if(x.measureText(essai).width>max&&lignes[lignes.length-1])lignes.push(mot);else lignes[lignes.length-1]=essai}
   const l=Math.max(...lignes.map(t=>x.measureText(t).width))+26,h=lignes.length*21+16;
-  const g=Math.max(10,cx-30),haut=Math.max(70,cy-112-h),p=Math.min(1,(3.2-chef.bt)*8),a=Math.min(1,chef.bt*4);
+  const g=Math.max(10,cx-30),haut=Math.max(trolls.some(m=>m.boss)?100:68,cy-112-h),p=Math.min(1,(3.2-chef.bt)*8),a=Math.min(1,chef.bt*4);
   x.globalAlpha=a;x.translate(cx+10,haut+h);x.scale(.6+.4*p,.6+.4*p);x.translate(-cx-10,-haut-h);
   const boite=()=>{const r=14;x.beginPath();x.moveTo(g+r,haut);x.arcTo(g+l,haut,g+l,haut+h,r);x.arcTo(g+l,haut+h,g,haut+h,r);
     x.lineTo(cx+26,haut+h);x.lineTo(cx+10,haut+h+15);x.lineTo(cx+8,haut+h);x.arcTo(g,haut+h,g,haut,r);x.arcTo(g,haut,g+l,haut,r);x.closePath()};
