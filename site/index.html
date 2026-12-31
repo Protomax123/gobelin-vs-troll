@@ -147,7 +147,6 @@ button:disabled{opacity:.45}
 #menu.fin .victoire.livre button.coin:disabled{filter:grayscale(1) brightness(.8);opacity:.7}
 .coin:disabled::after{content:"🔒";position:absolute;right:.6cqw;top:.9cqw;font-size:2.1cqw}
 .livre .image{left:11%;width:19.5%;top:43%;height:28%;display:flex;justify-content:center;align-items:flex-end}
-.scene .astuce{font-size:1.15cqw;opacity:.75}
 .scene .valeur{display:flex;justify-content:flex-start;align-items:center;gap:.7cqw;font-size:2cqw;font-weight:900;color:#fff3d8;text-shadow:0 2px 0 #2a1a14}.scene .valeur i{font-style:normal;font-size:1.4cqw;color:#f0a228}.scene .valeur b{color:#9be05a}
 .livre .chasse{left:11%;width:19.5%;top:71.6%;height:6%;display:flex;align-items:center;justify-content:center;gap:.8cqw;white-space:nowrap;background:#3a2016;border:.2cqw solid #a4561a;border-radius:3cqw;color:#fff3d8;font-size:1.6cqw}
 .livre .chasse b{color:#ffd34d}
@@ -461,7 +460,7 @@ function detail(id,retour){
   entete(s,retour);
   calque(s,'titrefiche',G0.nom,770,246,460,78);
   calque(s,'portrait','',456,368,522,576);
-  vivant(s,id,462,374,510,470);
+  affiche(s,id,462,374,510,470);
   calque(s,'ruban',recrue?'Niveau '+n:'À recruter',575,850,260,55);
   // les 6 niveaux sur une seule ligne
   const X=k=>1052+k*77;
@@ -1523,45 +1522,39 @@ function herse(couche){
 // Seb crache depuis le coin droit : ni le chef ni l'arme ne sont cachés
 const SEB_PLACE=[[[250,326],[205,336]],[[246,288],[200,300]],[[250,268],[202,284]],[[250,240],[205,276]],[[262,304],[212,332]],[[262,306],[212,334]]];
 // ==== gobelins en 3D ====
-// Chaque dessin a une carte de relief (outils/generer_gobelins.py). WebGL en fait un vrai volume : il tourne, se penche,
-// respire, et prend la lumière du monde, des flammes et des tirs. Sans WebGL, on garde le dessin à plat.
+// Chaque dessin a une carte de relief (outils/generer_gobelins.py) : WebGL l'éclaire avec la lumière du monde, des flammes et des tirs.
+// Le corps est RIGIDE : jambes plantées, buste qui pivote aux hanches, jamais d'étirement ni d'ondulation (Robin : « l'air liquide »).
+// Sans WebGL, on garde le dessin à plat. Les menus montrent le dessin en 2D.
 const P3={"fronde":[{"pied":[135.2,390.6],"poche":[223.8,130.2],"g":[291.4,60.8],"d":[344.7,65.7],"cache":[0.621,0.749],"t":[371,401],"tete":[160.0,80.6,114.7]},{"pied":[164.3,393.7],"poche":[196.5,159.3],"g":[300.7,67.6],"d":[361.5,66.3],"cache":[0.684,0.786],"t":[395,404],"tete":[176.7,86.8,114.7]},{"pied":[189.1,394.9],"poche":[203.4,156.9],"g":[316.2,65.1],"d":[386.3,61.4],"cache":[0.661,0.766],"t":[425,405],"tete":[189.1,86.8,117.8]},{"pied":[151.3,403.0],"poche":[188.5,163.1],"g":[292.6,70.1],"d":[370.8,65.1],"cache":[0.643,0.755],"t":[404,414],"tete":[169.9,89.9,117.8]},{"pied":[177.3,393.7],"poche":[200.9,167.4],"g":[309.4,53.9],"d":[388.1,55.8],"cache":[0.646,0.781],"t":[438,404],"tete":[189.7,80.6,120.9]},{"pied":[204.6,423.5],"poche":[231.3,183.5],"g":[337.3,92.4],"d":[406.7,91.8],"cache":[0.636,0.746],"t":[455,434],"tete":[207.7,98.0,133.3]}],"kamikaze":[{"pied":[144.5,349.7],"meches":[[43.4,65.7]],"t":[272,355],"tete":[173.6,86.8,117.8]},{"pied":[135.8,374.5],"meches":[[277.1,79.4]],"t":[291,379],"tete":[151.3,99.2,124.0]},{"pied":[150.0,362.1],"meches":[[41.5,64.5]],"t":[293,367],"tete":[168.6,93.0,117.8]},{"pied":[180.4,373.2],"meches":[[52.1,70.7]],"t":[342,378],"tete":[189.7,93.0,124.0]},{"pied":[182.3,388.7],"meches":[[265.4,27.9],[34.7,117.2],[324.3,330.5]],"t":[361,394],"tete":[194.7,108.5,133.3]},{"pied":[134.5,415.4],"meches":[[107.9,14.9]],"t":[319,420],"tete":[156.2,135.2,133.3]}],"helico":[{"pied":[210.8,381.9],"rotors":[[178.6,44.0,181.0,49.0,0]],"t":[373,392],"tete":[260.4,183.5,105.4]},{"pied":[248.0,388.1],"rotors":[[222.0,45.3,195.9,52.1,0],[39.1,160.6,38.4,49.6,1]],"t":[465,396],"tete":[297.6,183.5,105.4]},{"pied":[229.4,362.1],"rotors":[[127.1,31.0,114.1,34.1,0],[373.2,73.8,109.7,32.9,0],[38.4,148.2,35.3,49.0,1]],"t":[477,368],"tete":[241.8,157.5,108.5]},{"pied":[271.6,378.2],"rotors":[[155.6,35.3,149.4,40.9,0],[379.4,71.3,124.0,34.7,0]],"t":[490,384],"tete":[308.8,166.2,117.8]},{"pied":[250.5,374.5],"rotors":[[233.1,47.7,213.3,55.8,0]],"t":[489,381],"tete":[312.5,155.0,117.8]},{"pied":[266.6,383.2],"rotors":[[243.0,55.8,210.8,55.8,0]],"t":[521,389],"tete":[310.0,151.3,124.0]}],"cracheur":[{"pied":[120.9,386.9],"bouche":[194.1,160.0],"souffle":[4.0,117.0,0.8065],"t":[356,399],"tete":[158.1,130.2,117.8]},{"pied":[164.3,405.5],"bouche":[250.5,161.2],"souffle":[4.5,125.0,0.8065],"t":[431,418],"tete":[213.9,142.6,120.9]},{"pied":[170.5,405.5],"bouche":[246.8,155.6],"souffle":[6.5,120.5,0.8065],"t":[462,418],"tete":[213.9,130.2,124.0]},{"pied":[167.4,439.0],"bouche":[241.8,200.3],"souffle":[5.0,146.0,0.8065],"cheminees":[[79.4,88.0],[150.7,80.6]],"t":[472,450],"tete":[210.8,161.2,133.3]},{"pied":[186.0,458.8],"bouche":[241.8,220.7],"souffle":[8.5,170.5,0.8065],"t":[508,470],"tete":[223.2,179.8,145.7]},{"pied":[240.6,484.8],"bouche":[306.3,250.5],"souffle":[10.0,192.0,0.8065],"t":[573,496],"tete":[296.4,198.4,155.0]}],"bazooka":[{"pied":[160.6,365.2],"canon":[340.4,94.9],"arriere":[22.3,186.6],"t":[368,376],"tete":[169.9,102.3,117.8]},{"pied":[212.7,354.6],"canon":[390.6,83.7],"arriere":[22.3,164.9],"t":[420,365],"tete":[197.2,83.7,117.8]},{"pied":[207.1,364.6],"canon":[425.3,75.6],"arriere":[275.3,109.1],"t":[453,374],"tete":[219.5,92.4,124.0]},{"pied":[186.0,386.9],"canon":[415.4,86.8],"arriere":[26.0,138.9],"t":[449,397],"tete":[198.4,100.4,133.3]},{"pied":[200.9,410.4],"canon":[424.1,127.1],"arriere":[28.5,136.4],"t":[480,420],"tete":[219.5,124.0,136.4]},{"pied":[199.6,408.0],"canon":[438.3,104.8],"arriere":[24.8,127.7],"t":[482,418],"tete":[212.0,126.5,145.7]}]};
 // lumière de chaque monde : direction et couleur du soleil, ciel, sol
 const LUM3=[[[.60,.58,.55],[.74,.64,.47],[.64,.62,.70],[.50,.45,.38]],[[.66,.40,.64],[.80,.55,.43],[.58,.52,.58],[.74,.43,.32]],[[.45,.72,.53],[.62,.66,.74],[.67,.73,.85],[.60,.66,.77]],[[.55,.64,.53],[.72,.70,.52],[.60,.66,.60],[.43,.47,.36]]];
-const REPOS={lacet:0,tangage:0,roulis:0,py:0,penche:0,ecrase:1,tete:0,bras:0,onde:0,temps:0};
+const REPOS={roulis:0,py:0,penche:0,miroir:1};
 const BRILLE={cracheur:[.25,.3,.35,.9,1,.8],fronde:[.25,.3,.35,.35,1,.7],bazooka:[.6,.7,.8,1,1,1.3],kamikaze:[.35,.5,.6,.9,.6,1.4],helico:[.55,.4,.8,1,1,1.4]};
 // un point du dessin (x, y, profondeur) devient un point à l'écran autour des pieds : même calcul que dans le programme graphique
 function proj(id,n,p,a,z=26){
-  const i=P3[id][n-1],[fx,fy]=i.pied,q={...REPOS,...p};let X=a[0]-fx,Y=fy-a[1],Z=z;const h=Math.max(0,Math.min(1,Y/fy));
-  Y*=q.ecrase;X/=Math.sqrt(q.ecrase);
-  const u=Math.max(0,Math.min(1,(h-.08)/.7)),an=q.penche*u*u*(3-2*u),b=.2*fy;X+=Math.sin(an)*Math.max(0,Y-b);Y+=(Math.cos(an)-1)*Math.max(0,Y-b);
-  const t=i.tete,w=Math.exp(-((a[0]-t[0])**2+(a[1]-t[1])**2)/(t[2]*t[2]));X+=q.tete*w;Y+=Math.abs(q.tete)*w*-.12;
-  X+=q.bras*Math.max(0,Math.min(1,(a[0]-t[0]-t[2]*.4)/90))*Math.max(0,Math.min(1,(h-.3)/.25));
+  const i=P3[id][n-1],[fx,fy]=i.pied,q={...REPOS,...p};let X=a[0]-fx,Y=fy-a[1];const u=Math.max(0,Math.min(1,(Y/fy-.33)/.09)),an=q.penche*u*u*(3-2*u),b=.37*fy;
+  if(u>0){const c=Math.cos(an),s=Math.sin(an),y=Y-b;[X,Y]=[X*c+y*s,b-X*s+y*c]}
   const cr=Math.cos(q.roulis),sr=Math.sin(q.roulis);[X,Y]=[X*cr-(Y-q.py)*sr,X*sr+(Y-q.py)*cr+q.py];
-  const cl=Math.cos(q.lacet),sl=Math.sin(q.lacet);[X,Z]=[X*cl+Z*sl,-X*sl+Z*cl];
-  const ct=Math.cos(q.tangage),st=Math.sin(q.tangage);[Y,Z]=[Y*ct-Z*st,Y*st+Z*ct];
-  const s=1100/(1100-Z);return[X*s,-Y*s];
+  const s=1100/(1100-z);return[X*s*q.miroir,-Y*s];
 }
 const M3=(()=>{
   const S=640,c=document.createElement('canvas'),T={};c.width=c.height=S;let gl=null,pr,U={},tri;
-  const VS=`attribute vec3 a;uniform vec2 pied,taille,cadre;uniform vec4 pose,tete;uniform mat3 M;uniform vec2 pivot;uniform float ech,py,bras,onde,temps,dos;varying vec2 uv;varying vec3 P;
-  void main(){uv=a.xy;vec2 q=a.xy*taille;float X=q.x-pied.x,Y=pied.y-q.y,Z=(a.z*90.-26.)*dos;if(dos<0.)Z*=.55;float h=clamp(Y/pied.y,0.,1.);
-  Y*=pose.y;X/=sqrt(pose.y);float u=clamp((h-.08)/.7,0.,1.),an=pose.x*u*u*(3.-2.*u),b=max(0.,Y-.2*pied.y);X+=sin(an)*b;Y+=(cos(an)-1.)*b;
-  vec2 d=q-tete.xy;float w=exp(-dot(d,d)/(tete.z*tete.z));X+=tete.w*w;Y-=abs(tete.w)*w*.12;
-  X+=bras*clamp((q.x-tete.x-tete.z*.4)/90.,0.,1.)*clamp((h-.3)/.25,0.,1.);X+=onde*sin(temps*6.+Y*.03)*min(1.,abs(X)/130.);
-  vec3 v=M*vec3(X,Y-py,Z);v+=vec3(0.,pivot);P=v;float s=1100./(1100.-v.z);gl_Position=vec4((v.xy*s*ech+cadre)*2.-1.,-v.z/900.,1.);}`;
-  const FS=`precision highp float;uniform sampler2D c,r;uniform mat3 M;uniform vec3 Lk,Ck,Ci,So,Pl,Cl;uniform float bril,dos,flash;varying vec2 uv;varying vec3 P;
+  const VS=`attribute vec3 a;uniform vec2 pied,taille,cadre;uniform mat3 M;uniform float ech,py,penche;varying vec2 uv;varying vec3 P;varying float tors;
+  void main(){uv=a.xy;vec2 q=a.xy*taille;float X=q.x-pied.x,Y=pied.y-q.y,Z=a.z*90.-26.;
+  float u=clamp((Y/pied.y-.33)/.09,0.,1.),an=penche*u*u*(3.-2.*u),b=.37*pied.y;tors=an;if(u>0.){float c=cos(an),s=sin(an),y=Y-b;float X2=X*c+y*s;Y=b-X*s+y*c;X=X2;}
+  vec3 v=M*vec3(X,Y-py,Z);v.y+=py;P=v;float s=1100./(1100.-v.z);gl_Position=vec4((v.xy*s*ech+cadre)*2.-1.,-v.z/900.,1.);}`;
+  const FS=`precision highp float;uniform sampler2D c,r;uniform mat3 M;uniform vec3 Lk,Ck,Ci,So,Pl,Cl;uniform float bril;varying vec2 uv;varying vec3 P;varying float tors;
   void main(){vec4 t=texture2D(c,uv);if(t.a<.06)discard;vec3 al=t.rgb/t.a;float ux=clamp(uv.x,.004,.996);
-  vec3 n=vec3(texture2D(r,vec2((ux+1.)/3.,uv.y)).r,texture2D(r,vec2((ux+2.)/3.,uv.y)).r,0.)*2.-1.;n.xy*=.84;n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)))*dos;n=normalize(M*n);
+  vec3 n=vec3(texture2D(r,vec2((ux+1.)/3.,uv.y)).r,texture2D(r,vec2((ux+2.)/3.,uv.y)).r,0.)*2.-1.;n.xy*=.72;n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)));float ct=cos(tors),st=sin(tors);n.xy=vec2(n.x*ct+n.y*st,n.y*ct-n.x*st);n=normalize(M*n);
   float hi=max(al.r,max(al.g,al.b)),lo=min(al.r,min(al.g,al.b)),sat=(hi-lo)/max(hi,.01);
   float metal=(1.-smoothstep(.12,.34,sat))*smoothstep(.1,.3,hi)+step(al.g,al.r*.93)*smoothstep(.5,.75,sat)*smoothstep(.45,.75,hi)*.9;
   float feu=smoothstep(.88,1.,hi)*smoothstep(.45,.75,sat);
   float k=dot(n,Lk),d=max(k*.82+.18,0.);vec3 am=mix(So,Ci,n.y*.5+.5)*.92,v=vec3(0.,0.,1.);
-  vec3 col=al*(am+Ck*d)*1.09;float sp=pow(max(dot(n,normalize(Lk+v)),0.),mix(14.,34.,metal));col+=Ck*sp*bril*(.08+.44*metal)*(.35+hi);
+  vec3 col=al*(am+Ck*d)*1.09;float sp=pow(max(dot(n,normalize(Lk+v)),0.),mix(14.,34.,metal));col+=Ck*sp*bril*(.015+.40*metal)*(.35+hi);
   float re=max(0.,n.x*.5+n.y*.75);col+=Ci*metal*bril*.30*pow(re,2.);
   float bo=pow(1.-clamp(n.z,0.,1.),2.6);col+=(Ck*max(0.,n.x)*.55+Ci*max(0.,-n.x)*.45)*bo*(.35+al);
   vec3 L=Pl-P;float ds=dot(L,L);L=normalize(L);float pd=max(dot(n,L)*.8+.2,0.)/(1.+ds/26000.);col+=Cl*pd*(al*1.25+.03)+Cl*pow(max(dot(n,normalize(L+v)),0.),20.)*metal*bril*.5/(1.+ds/26000.);
-  col=mix(col,al*1.18,feu);col=mix(col,vec3(1.),flash);if(dos<0.)col*=.42;
+  col=mix(col,al*1.18,feu);
   col=col/(1.+max(vec3(0.),col-.82)*.55);gl_FragColor=vec4(col*t.a,t.a);}`;
   function init(){
     try{const o={alpha:true,premultipliedAlpha:true,antialias:true,preserveDrawingBuffer:true};gl=c.getContext('webgl2',o)||c.getContext('webgl',o)}catch(e){gl=null}
@@ -1589,19 +1582,16 @@ const M3=(()=>{
   return function(g,id,n,X,Y,k,p={},feu){
     const nom=id+n,im=I[nom],i=P3[id][n-1];if(!im||!im.width)return;const q={...REPOS,...p},[w,h]=i.t,[fx,fy]=i.pied;
     if(gl===null)init();const e=gl&&charge(nom);
-    if(!e){g.save();g.translate(X,Y-q.py*k);g.rotate(-q.roulis);g.scale(k*Math.cos(q.lacet)/Math.sqrt(q.ecrase),k*q.ecrase);g.transform(1,0,-q.penche*.8,1,0,0);g.drawImage(im,-fx,-fy+q.py,w,h);g.restore();return}
+    if(!e){g.save();g.translate(X,Y-q.py*k);g.rotate(-q.roulis);g.scale(k,k);g.transform(1,0,-q.penche*.6,1,0,0);g.drawImage(im,-fx,-fy+q.py,w,h);g.restore();return}
     const D=Math.max(w,h)*1.42,z=g===x?NET:1,v=Math.max(64,Math.min(S,Math.ceil(D*k*z*1.25))),ech=1/D,cx=.5-(w/2-fx)*ech,cy=.5-(fy-h/2)*ech;
     gl.viewport(0,S-v,v,v);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,S-v,v,v);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const cr=Math.cos(q.roulis),sr=Math.sin(q.roulis),cl=Math.cos(q.lacet),sl=Math.sin(q.lacet),ct=Math.cos(q.tangage),st=Math.sin(q.tangage);
-    // M = tangage x lacet x roulis, rangée par colonnes
-    const M=[cl*cr,ct*sr+st*sl*cr,st*sr-ct*sl*cr, -cl*sr,ct*cr-st*sl*sr,st*cr+ct*sl*sr, sl,-st*cl,ct*cl];
-    gl.uniformMatrix3fv(U.M,false,M);gl.uniform2f(U.pied,fx,fy);gl.uniform2f(U.taille,w,h);gl.uniform2f(U.cadre,cx,cy);gl.uniform4f(U.pose,q.penche,q.ecrase,0,0);gl.uniform4f(U.tete,i.tete[0],i.tete[1],i.tete[2],q.tete);
-    gl.uniform1f(U.ech,ech);gl.uniform1f(U.py,q.py);gl.uniform2f(U.pivot,q.py*ct,q.py*st);gl.uniform1f(U.bras,q.bras);gl.uniform1f(U.onde,q.onde);gl.uniform1f(U.temps,q.temps);gl.uniform1f(U.bril,BRILLE[id][n-1]);gl.uniform1f(U.flash,q.flash||0);
-    const L=LUM3[g===x?monde(niv):0],l=Math.hypot(...L[0]);gl.uniform3f(U.Lk,L[0][0]/l,L[0][1]/l,L[0][2]/l);gl.uniform3fv(U.Ck,L[1]);gl.uniform3fv(U.Ci,L[2]);gl.uniform3fv(U.So,L[3]);
+    const cr=Math.cos(q.roulis),sr=Math.sin(q.roulis);
+    gl.uniformMatrix3fv(U.M,false,[cr,sr,0,-sr,cr,0,0,0,1]);gl.uniform2f(U.pied,fx,fy);gl.uniform2f(U.taille,w,h);gl.uniform2f(U.cadre,cx,cy);
+    gl.uniform1f(U.ech,ech);gl.uniform1f(U.py,q.py);gl.uniform1f(U.penche,q.penche);gl.uniform1f(U.bril,BRILLE[id][n-1]);
+    const L=LUM3[g===x?monde(niv):0],l=Math.hypot(...L[0]);gl.uniform3f(U.Lk,L[0][0]/l*(q.miroir<0?-1:1),L[0][1]/l,L[0][2]/l);gl.uniform3fv(U.Ck,L[1]);gl.uniform3fv(U.Ci,L[2]);gl.uniform3fv(U.So,L[3]);
     if(feu){gl.uniform3f(U.Pl,feu.x,-feu.y,feu.z===undefined?70:feu.z);gl.uniform3f(U.Cl,...feu.c.map(o=>o*feu.f))}else gl.uniform3f(U.Cl,0,0,0);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.c);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,e.r);gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-    if(Math.abs(q.lacet)>.04||Math.abs(q.tangage)>.04){gl.uniform1f(U.dos,-1);gl.drawElements(gl.TRIANGLES,G*G*6,gl.UNSIGNED_SHORT,0)}
-    gl.uniform1f(U.dos,1);gl.drawElements(gl.TRIANGLES,G*G*6,gl.UNSIGNED_SHORT,0);
+    gl.drawElements(gl.TRIANGLES,G*G*6,gl.UNSIGNED_SHORT,0);
     const m=2/v*D*k;g.drawImage(c,2,2,v-4,v-4,X-cx*D*k+m,Y-(1-cy)*D*k+m,D*k-2*m,D*k-2*m);
   };
 })();
@@ -1617,7 +1607,7 @@ function ombre3D(g,id,n,X,Y,k,a=.3,p={}){
 const CF={feu:[1.0,.52,.16],bleu:[.35,.62,1.0],violet:[.80,.30,1.0]};
 // jet de flammes à 45°, accroché à la bouche ; f = puissance 0 à 1
 function souffler(g,n,X,Y,k,p,f){
-  const i=I['souffle'+n],o=P3.cracheur[n-1];if(!i||!i.width||f<=0)return null;const [mx,my]=proj('cracheur',n,p,o.bouche,34),t=performance.now(),s=k*1.24*[1.35,1.25,1.15,1.1,.98,.95][n-1];
+  const i=I['souffle'+n],o=P3.cracheur[n-1];if(!i||!i.width||f<=0)return null;const [mx,my]=proj('cracheur',n,p,o.bouche,34),t=p.fixe?0:performance.now(),s=k*1.24*[1.35,1.25,1.15,1.1,.98,.95][n-1];
   g.save();g.translate(X+mx*k,Y+my*k);g.rotate((p.penche||0)*.6+Math.sin(t/61)*.025);
   for(const [e,a,m] of [[1,1,'source-over'],[.94,.45,'lighter']]){const l=s*f*e*(1+Math.sin(t/37+e*9)*.05),h=s*f*e*(1+Math.cos(t/29+e*5)*.06);g.globalCompositeOperation=m;g.globalAlpha=a*Math.min(1,f*1.6);g.drawImage(i,-o.souffle[0]*l,-o.souffle[1]*h,i.width*l,i.height*h)}
   g.restore();return[X+mx*k,Y+my*k];
@@ -1631,13 +1621,13 @@ function elastique(g,n,X,Y,k,p,t,v,graine){
   g.save();g.lineCap='round';if(n===6){g.shadowColor='#6bff3a';g.shadowBlur=9*k*3}
   const L=u=>[C[0]+(R[0]-C[0])*u,C[1]+(R[1]-C[1])*u];if(t>.45){fil(C,L(o.cache[0]));fil(L(o.cache[1]),R)}else fil(C,R);fil(C,G);
   g.beginPath();g.arc(...C,13*k,0,7);g.fillStyle='#1d120c';g.fill();g.beginPath();g.arc(...C,10*k,0,7);g.fillStyle=n===6?'#a8ffc0':'#6a6266';g.fill();
-  g.restore();if(graine&&I.lp_graine.width)g.drawImage(I.lp_graine,C[0]-31*k,C[1]-28*k,62*k,55*k);return C;
+  g.restore();if(graine&&I.lp_graine.width)g.drawImage(I.lp_graine,C[0]-13,C[1]-11.5,26,23);return C;
 }
 // hélices : le dessin flou de Robin, alterné et aplati pour donner la rotation
 function helices(g,n,X,Y,k,p){
-  const t=performance.now();
+  const t=p.fixe?1200:performance.now();
   P3.helico[n-1].rotors.forEach(([rx,ry,l,h,queue],j)=>{
-    const i=I['rotor'+n+'_'+j];if(!i||!i.width)return;const q=proj('helico',n,p,[rx,ry],queue?20:30),cl=Math.cos(p.lacet||0);
+    const i=I['rotor'+n+'_'+j];if(!i||!i.width)return;const q=proj('helico',n,p,[rx,ry],queue?20:30),cl=1;
     g.save();g.translate(X+q[0]*k,Y+q[1]*k);
     if(queue){g.scale(cl,1);g.rotate(t/23);g.scale(1,1);g.globalAlpha=.95;g.drawImage(i,-l*k,-h*k,l*2*k,h*2*k);g.rotate(1);g.globalAlpha=.5;g.drawImage(i,-l*k,-h*k,l*2*k,h*2*k)}
     else{g.rotate(-(p.roulis||0)*cl);const s=Math.floor(t/38)%2?-1:1,f=.62+.38*Math.abs(Math.sin(t/27+j));
@@ -1654,19 +1644,19 @@ function placeDe(cle,i){
   if(PLACES[cle]===undefined){const pris=Object.values(PLACES);PLACES[cle]=[0,1,2,3].find(k=>!pris.includes(k))??0}
   const v=murVisuel(),k=PLACES[cle],[a,b]=k<2?SEB_PLACE[v][k]:k===2?[112,(CHEF_PIEDS[v][1]+PONT[v][1])/2+14]:[158,PONT[v][1]+26];return[cX(a),cY(b)];
 }
-const saut3=t=>{const u=Math.min(1,t/.3);return{dy:-95*(1-u*u),ecrase:t<.3?1.1:t<.44?1-.2*Math.sin((t-.3)/.14*Math.PI):1}};
+const saut3=t=>{const u=Math.min(1,t/.3);return-95*(1-u*u)};
 function gobelins3D(){
   const l=[],T=performance.now()/1000;
   for(const [id,nb] of [['cracheur',deux()?2:1],['fronde',1],['bazooka',1]]){const g=pouvoir[id];for(let i=0;i<nb;i++){const cle=id+i;if(!g||g.t<0){delete PLACES[cle];continue}const [px,py]=placeDe(cle);l.push({id,i,g,t:g.t,px,py})}if(nb<2)delete PLACES[id+1]}
   l.sort((a,b)=>a.py-b.py);
   for(const o of l){
-    const {id,i,g,t,px,py}=o,n=niv6(id),k=TAILLE3(n),e=saut3(t),p={temps:T+i,onde:3,ecrase:e.ecrase*(1+.018*Math.sin(T*4+i)),lacet:-.16+.1*Math.sin(T*1.7+i*2)};let feu=null,fin,apres=()=>{},Y=py+e.dy,X=px;
+    const {id,i,g,t,px,py}=o,n=niv6(id),k=TAILLE3(n),p={penche:t<.3?-.10:t<.42?.10*(1-(t-.3)/.12):.012*Math.sin(T*3+i)};let feu=null,fin,apres=()=>{},Y=py+saut3(t),X=px;
     if(id==='cracheur'){
       fin=DUREE;const c=CF[teinteSeb()];let f=0;
-      if(t>=.44&&t<.9){const u=(t-.44)/.46;p.penche=-.2*u;p.tete=-16*u;p.ecrase*=1+.1*u;p.lacet-=.25*u;p.onde=5}
-      else if(t>=.9&&t<2.1){f=Math.min(1,(t-.9)/.13)*Math.min(1,(2.1-t)/.15);p.penche=.10+Math.sin(T*43)*.012;p.tete=10+Math.sin(T*51)*2.5;p.ecrase*=.97+.015*Math.sin(T*47);p.lacet=.18;p.onde=6;X-=3*f}
-      else if(t>=2.1){p.penche=.05;p.tete=4}
-      const m=proj(id,n,p,P3[id][n-1].bouche,34);if(f>0)feu={x:m[0]+70,y:m[1]-40,z:80,c,f:1.15*f*(.88+.12*Math.sin(T*70))};else if(t>.44&&t<.9)feu={x:m[0],y:m[1],z:60,c,f:.7*(t-.44)};
+      if(t>=.44&&t<.9){const u=(t-.44)/.46;p.penche=-.17*u*(2-u);X+=u>.6?Math.sin(T*60)*.8:0}
+      else if(t>=.9&&t<2.1){f=Math.min(1,(t-.9)/.13)*Math.min(1,(2.1-t)/.15);p.penche=-.17+.27*Math.min(1,(t-.9)/.09);X+=-3*f+Math.sin(T*55)*.7}
+      else if(t>=2.1){p.penche=.10*Math.max(0,1-(t-2.1)/.15)}
+      const m=proj(id,n,p,P3[id][n-1].bouche,34);if(f>0)feu={x:m[0]+70,y:m[1]-40,z:80,c,f:1.05*f*(.95+.05*Math.sin(T*24))};else if(t>.44&&t<.9)feu={x:m[0],y:m[1],z:60,c,f:.7*(t-.44)};
       apres=()=>{const q=souffler(x,n,X,Y,k,p,f);if(!q)return;const s=FEUX_TEINTE[teinteSeb()],dx=.76,dy=-.65;
         lueur(q[0]+48,q[1]-40,92,s[0],.34*f);lueur(px+16,py+2,86,s[0],.5*f,.24);
         for(let j=0;j<4;j++){const h=((t-.9)*1.5+j/4+i*.12)%1;if((t-.9)*1.5+j/4+i*.12<1&&j)continue;x.globalAlpha=1-h*.35;meteore({x:q[0]+dx*(70+h*430),y:q[1]+dy*(70+h*430),vx:dx,vy:dy})}x.globalAlpha=1;
@@ -1676,17 +1666,17 @@ function gobelins3D(){
       const nb=stat('fronde','nb'),dern=.8+(nb-1)*.55;fin=dern+.8;
       let u=0,v=0;const j=Math.min(nb,Math.max(0,Math.ceil((t-.8)/.55))),pro=.8+j*.55,av=t-(pro-.55);   // prochain tir, temps depuis le dernier
       if(j<nb){const r=Math.max(0,Math.min(1,1-(pro-t-.05)/.36));u=r*r*(3-2*r)}if(j>0&&t<fin)v=Math.exp(-7*(t-(.8+(j-1)*.55)))*Math.cos((t-(.8+(j-1)*.55))*34);
-      p.penche=-.16*u+.13*Math.max(0,v);p.bras=13*u-5*v;p.tete=-8*u+9*Math.max(0,v);p.lacet=-.1-.14*u+.2*Math.max(0,v);
+      p.penche=-.15*u+.12*Math.max(0,v);
       if(n===6)feu={x:proj(id,n,p,P3[id][5].g)[0],y:proj(id,n,p,P3[id][5].g)[1]+40,z:60,c:[.35,1,.2],f:.22+.2*u};
       apres=()=>{const C=elastique(x,n,X,Y,k,p,u,v,u>.1);g.bouche=C;if(n===6)lueur(C[0]+20,C[1]-8,46,'120,255,70',.35+.3*u);if(v>.75&&!g.vu){lueur(C[0]+14,C[1],38,'140,255,90',.6)}};
     }else{
       const nb=stat('bazooka','nb');fin=.5+nb*.22+.5;const j=Math.floor((t-.5)/.22),a=t<.5||j>=nb?9:(t-.5)%.22,r=Math.exp(-13*a);
-      p.penche=(t<.5?-.05*Math.min(1,t/.4):-.06)-.15*r;p.lacet=-.12+.14*r;p.tete=-7*r;X-=9*r;p.ecrase*=1-.05*r;
+      if(t>.42)p.penche=-.04;p.penche-=.14*r;X-=10*r;
       const o3=P3[id][n-1],C=proj(id,n,p,o3.canon,34),B=proj(id,n,p,o3.arriere,20);g.bouche=[X+C[0]*k,Y+C[1]*k];
-      if(r>.05&&a<.2)feu={x:C[0]+10,y:C[1],z:80,c:[1,.6,.2],f:1.7*r};
-      apres=()=>{if(a>=.2)return;const [bx,by]=g.bouche;lueur(bx+8,by-4,70*(.5+r),'255,190,80',.95*r);
-        if(a<.12){bouffee('explo',3+a*60,bx+15,by-5,62*(.7+a*4),1,.3);bouffee('explo',4+a*70,X+B[0]*k-10,Y+B[1]*k+3,44,.9,2)}
-        if(Math.random()<.5)volutes.push({x:X+B[0]*k-12,y:Y+B[1]*k,vx:-60,vy:-14,r:11,t:0,vie:.7,n:25,a:Math.random()*6,va:1})};
+      if(r>.05&&a<.2)feu={x:C[0]+10,y:C[1],z:80,c:[1,.6,.2],f:.8*r};
+      apres=()=>{if(a>=.2)return;const [bx,by]=g.bouche;lueur(bx+8,by-4,62*(.5+r),'255,190,80',.7*r);
+        if(a<.12){bouffee('explo',3+a*60,bx+15,by-5,62*(.7+a*4),1,.3);if(n!==3)bouffee('explo',4+a*70,X+B[0]*k-10,Y+B[1]*k+3,44,.9,2)}   // au niveau 3, l'arrière du canon est caché par la tête
+        if(n!==3&&Math.random()<.5)volutes.push({x:X+B[0]*k-12,y:Y+B[1]*k,vx:-60,vy:-14,r:11,t:0,vie:.7,n:25,a:Math.random()*6,va:1})};
     }
     const s=Math.max(0,Math.min(1,(fin-t)/.22));if(s<1){Y-=26*Math.sin((1-s)*Math.PI*.5);x.globalAlpha=s}   // il repart d'un bond
     ombre3D(x,id,n,px,py,k,.30*Math.min(1,t/.3)*s,p);ombre(px,py-1,92*k/.27,.5*Math.min(1,t/.3)*s);
@@ -1695,51 +1685,43 @@ function gobelins3D(){
 }
 // tonneau : il roule cul par-dessus tête (celui à roues roule vraiment), la lumière reste fixe pendant qu'il tourne
 function tonneau3D(b){
-  const n=niv6('kamikaze'),k=.27*(1+.03*n),o=P3.kamikaze[n-1],[w,h]=o.t,roues=n===4,T=performance.now()/1000,p={temps:T,onde:2,py:o.pied[1]-h*.54};let Y;
-  if(roues){p.roulis=-.05+Math.sin(b.d/13)*.05;p.lacet=.2+Math.sin(b.d/60)*.14;p.tete=Math.sin(b.d/11)*7;Y=SOL+2-Math.abs(Math.sin(b.d/21))*5}
-  else{const a=b.d/52;p.roulis=-a;p.lacet=.22*Math.sin(b.d/85);const cc=Math.abs(Math.cos(a)),ss=Math.abs(Math.sin(a)),hau=(h*.43*cc+w*.42*ss)*k,bond=Math.abs(Math.sin(a*2))*7;Y=SOL+2-hau-bond+p.py*k}
-  const M=o.meches.map(m=>proj('kamikaze',n,p,m,20)),feu={x:M[0][0],y:M[0][1],z:80,c:[1,.55,.18],f:.75+.2*Math.sin(T*60)};
+  const n=niv6('kamikaze'),k=.27*(1+.03*n),o=P3.kamikaze[n-1],[w,h]=o.t,roues=n===4,T=performance.now()/1000,p={py:o.pied[1]-h*.54};let Y;
+  if(roues){p.roulis=-.05+Math.sin(b.d/13)*.05;Y=SOL+2-Math.abs(Math.sin(b.d/21))*5}
+  else{const a=b.d/52;p.roulis=-a;const cc=Math.abs(Math.cos(a)),ss=Math.abs(Math.sin(a)),hau=(h*.43*cc+w*.42*ss)*k,bond=Math.abs(Math.sin(a*2))*7;Y=SOL+2-hau-bond+p.py*k}
+  const M=o.meches.map(m=>proj('kamikaze',n,p,m,20)),feu={x:M[0][0],y:M[0][1],z:80,c:[1,.55,.18],f:.6+.06*Math.sin(T*22)};
   ombre(b.x,SOL+3,128*k/.28,.55);M3(x,'kamikaze',n,b.x,Y,k,p,feu);
   for(const m of M){const X=b.x+m[0]*k,y=Y+m[1]*k;lueur(X,y,26+5*Math.sin(T*70),'255,190,80',.9);lueur(X,y,9,'255,250,220',1);
     if(Math.random()<.7)etins.push({x:X,y,vx:-60+Math.random()*140,vy:-40-Math.random()*150,t:0,vie:.15+Math.random()*.25,c:Math.random()<.5?'#fff0b0':'#ff9a2a',l:1+Math.random()*1.4})}
   if(Math.random()<.3)motte(b.x-20,SOL-2,1,.5);
 }
 function helico3D(q){
-  const n=niv6('helico'),k=.35*(1+.015*n),o=P3.helico[n-1],T=performance.now()/1000,v=q.v||0,p={temps:T,py:o.pied[1]*.45,roulis:-Math.min(.3,Math.abs(v)/2300)+Math.sin(T*3.1)*.025,lacet:(q.lacet||0)-.14+Math.sin(T*1.9)*.06,tangage:.05+Math.sin(T*2.3)*.03,onde:0};
-  const Y=q.y+o.pied[1]*k*.52+Math.sin(T*9)*2.2,haut=Math.max(0,SOL-q.y);
+  const n=niv6('helico'),k=.35*(1+.015*n),o=P3.helico[n-1],T=performance.now()/1000,v=q.v||0,c=Math.cos(q.lacet||0),p={py:o.pied[1]*.45,roulis:-Math.min(.26,Math.abs(v)/2600)+Math.sin(T*2.6)*.018,miroir:c<0?-1:1};
+  const Y=q.y+o.pied[1]*k*.52+Math.sin(T*5)*2.4,haut=Math.max(0,SOL-q.y);
   ombre(q.x-haut*.12,SOL+4,150*Math.max(.5,1-haut/700),.34);
-  let feu=null;if(n>=5)feu={x:-250,y:-o.pied[1]*.4,z:40,c:[1,.5,.15],f:1.1};
-  M3(x,'helico',n,q.x,Y,k,p,feu);helices(x,n,q.x,Y,k,p);
-  if(Math.random()<.25)volutes.push({x:q.x-50*Math.cos(p.lacet),y:q.y-8,vx:-v*.12,vy:-20,r:7+n,t:0,vie:.7,n:26,a:Math.random()*6,va:.8});
+  x.save();x.translate(q.x,0);x.scale(Math.abs(c)<.12?(c<0?-.12:.12):c,1);M3(x,'helico',n,0,Y,k,p);helices(x,n,0,Y,k,{...p,miroir:1});x.restore();
+  if(Math.random()<.25)volutes.push({x:q.x-50*c,y:q.y-8,vx:-v*.12,vy:-20,r:7+n,t:0,vie:.7,n:26,a:Math.random()*6,va:.8});
 }
-// ---- fiche : le gobelin vivant, qu'on fait tourner du doigt
-function vivant(s,id,x0,y0,l,h){
-  const v=el('canvas','',s,'calque'),g=v.getContext('2d'),n=niv6(id),o=P3[id][n-1];v.width=l*1.5;v.height=h*1.5;place(v,x0,y0,l,h);v.style.pointerEvents='auto';v.style.touchAction='none';v.style.cursor='grab';v.setAttribute('aria-label',GOBS[id].nom+' : glisse le doigt pour le faire tourner');
-  let tour=0,vit=0,tient=null,t0=performance.now(),dern=t0;
-  v.onpointerdown=e=>{tient=e.clientX;v.setPointerCapture(e.pointerId)};v.onpointermove=e=>{if(tient===null)return;vit=(e.clientX-tient)*.011;tour+=vit;tient=e.clientX};v.onpointerup=v.onpointercancel=()=>tient=null;
-  const im=()=>{
-    if(!v.isConnected)return;const now=performance.now(),dt=Math.min(.05,(now-dern)/1000),T=(now-t0)/1000;dern=now;
-    if(tient===null){tour+=vit;vit*=.93;const c=Math.round(tour/(Math.PI*2))*Math.PI*2;tour+=(c-tour)*Math.min(1,dt*2.2)}
-    const vol=id==='helico',ton=id==='kamikaze',k=Math.min(v.width*(id==='cracheur'?1.02:.93)/o.t[0],v.height*.86/o.t[1]),X=v.width/2-(o.t[0]/2-o.pied[0])*k-(id==='cracheur'?26*k:0),Y=v.height*.93+(vol?Math.sin(T*2.4)*7-10:0);
-    const p={temps:T,onde:vol||ton?0:3,lacet:tour+Math.sin(T*1.1)*.24,tangage:vol?.05:.02,ecrase:vol?1:1+.014*Math.sin(T*3),tete:vol?0:Math.sin(T*1.6)*5,penche:vol||ton?0:Math.sin(T*1.1)*.02,roulis:vol?Math.sin(T*1.7)*.03:ton?Math.sin(T*2.2)*.035:0,py:vol?o.pied[1]*.5:0};
-    g.clearRect(0,0,v.width,v.height);const r=g.createRadialGradient(X,Y,4,X,Y,o.t[0]*k*.45);r.addColorStop(0,'#120804aa');r.addColorStop(1,'#12080400');g.save();g.translate(0,Y*.84);g.scale(1,.16);g.fillStyle=r;g.fillRect(0,-v.height*3,v.width,v.height*9);g.restore();
-    let feu=null,f=0;if(id==='cracheur'){const c=T%4.2;f=Math.abs(Math.sin(tour))<.75&&c>1.4&&c<2.9?Math.min(1,(c-1.4)/.15)*Math.min(1,(2.9-c)/.2):0;if(c>.9&&c<=1.4)p.penche-=(c-.9)*.35;const m=proj(id,n,p,o.bouche);if(f)feu={x:m[0]+70,y:m[1]-40,z:80,c:CF[teinteSeb()],f:1.1*f}}
-    if(ton){const m=proj(id,n,p,o.meches[0]);feu={x:m[0],y:m[1],z:80,c:[1,.55,.18],f:.6+.15*Math.sin(T*50)}}
-    M3(g,id,n,X,Y,k,p,feu);
-    if(f)souffler(g,n,X,Y,k*.82,Object.assign({},p),f*.95,k);
-    if(id==='fronde'&&Math.cos(p.lacet)>.35){const c=T%2.6,u=c<1.3?Math.min(1,c/.9):0,w=c>=1.3?Math.exp(-6*(c-1.3))*Math.cos((c-1.3)*32):0;elastique(g,n,X,Y,k,p,u*u*(3-2*u),w,c<1.3)}
-    if(vol)helices(g,n,X,Y,k,p);
-    if(ton)for(const m of o.meches){const q=proj(id,n,p,m,20),a=X+q[0]*k,b=Y+q[1]*k;g.save();g.globalCompositeOperation='lighter';for(const [R,c] of [[34,'255,160,60'],[12,'255,245,210']]){const r=g.createRadialGradient(a,b,0,a,b,R*(1+.15*Math.sin(T*60)));r.addColorStop(0,'rgba('+c+',1)');r.addColorStop(1,'rgba('+c+',0)');g.fillStyle=r;g.fillRect(a-50,b-50,100,100)}g.restore()}
-    requestAnimationFrame(im)};
-  im();calque(s,'astuce','↻ Fais-le tourner',x0,y0+4,l,34);return v;
+// ---- menus : le dessin en 2D, avec son feu, son élastique ou ses hélices
+function plat(g,id,n,X,Y,k){
+  const i=I[id+n],o=P3[id][n-1],p={fixe:1};if(!i||!i.width)return;
+  g.imageSmoothingQuality='high';g.drawImage(i,X-o.pied[0]*k,Y-o.pied[1]*k,o.t[0]*k,o.t[1]*k);
+  if(id==='cracheur')souffler(g,n,X,Y,k*.98,p,1);if(id==='fronde')elastique(g,n,X,Y,k,p,1,0,false);if(id==='helico')helices(g,n,X,Y,k,p);
+}
+function affiche(s,id,x0,y0,l,h){
+  const v=el('canvas','',s,'calque'),g=v.getContext('2d'),n=niv6(id),o=P3[id][n-1],feu=id==='cracheur';v.width=l*2;v.height=h*2;place(v,x0,y0,l,h);
+  // place prise par le dessin et ce qui en dépasse
+  let x1=0,x2=o.t[0],y1=0;if(feu){const i=I['souffle'+n],e=1.24*[1.35,1.25,1.15,1.1,.98,.95][n-1];x2=Math.max(x2,o.bouche[0]+(i.width-o.souffle[0])*e);y1=Math.min(0,o.bouche[1]-o.souffle[1]*e)}
+  if(id==='helico')for(const r of o.rotors){x1=Math.min(x1,r[0]-r[2]);x2=Math.max(x2,r[0]+r[2]);y1=Math.min(y1,r[1]-r[3])}
+  const k=Math.min(v.width*.95/(x2-x1),v.height*.9/(o.t[1]-y1)),X=v.width/2-((x1+x2)/2-o.pied[0])*k,Y=v.height*.95-(o.t[1]-o.pied[1])*k;
+  if(id!=='helico'){g.save();g.translate(X,Y);g.scale(1,.15);const r=g.createRadialGradient(0,0,4,0,0,190*k);r.addColorStop(0,'#120804aa');r.addColorStop(1,'#12080400');g.fillStyle=r;g.fillRect(-v.width,-v.height*4,v.width*2,v.height*8);g.restore()}
+  plat(g,id,n,X,Y,k);return v;
 }
 // médaillon du niveau en cours : combat, équipe, cartes
 function medaillon(id,n=niv6(id)){
   const cle='m_'+id+n;if(I[cle])return cle;const i=I[id+n];if(!i||!i.width)return'g_vide';const c=document.createElement('canvas'),R=130;c.width=c.height=R*2;const g=c.getContext('2d');g.translate(R,R);
   const f=g.createRadialGradient(0,-10,10,0,0,R);f.addColorStop(0,'#b8692c');f.addColorStop(1,'#3d1c0c');g.beginPath();g.arc(0,0,R-16,0,7);g.fillStyle=f;g.fill();
-  const o=P3[id][n-1],[tx,ty,tr]=o.tete,k=(R-16)/(tr*(id==='kamikaze'||id==='helico'?1.42:1.16)),p={lacet:-.12},q=proj(id,n,p,[tx,ty]);g.save();g.beginPath();g.arc(0,0,R-15,0,7);g.clip();
-  const X=-q[0]*k-(id==='bazooka'?26:id==='cracheur'?22:0),Y=-q[1]*k+10;let feu=null;if(id==='cracheur'){const m=proj(id,n,p,o.bouche);feu={x:m[0]+60,y:m[1]-30,z:80,c:CF[n>=6?'violet':n>=5?'bleu':'feu'],f:.9}}
-  M3(g,id,n,X,Y,k,p,feu);if(id==='cracheur')souffler(g,n,X,Y,k*.72,{...p},1);if(id==='fronde')elastique(g,n,X,Y,k,p,1,0,true);if(id==='helico')helices(g,n,X,Y,k,p);g.restore();
+  const o=P3[id][n-1],[tx,ty,tr]=o.tete,k=(R-16)/(tr*(id==='kamikaze'||id==='helico'?1.42:1.16));g.save();g.beginPath();g.arc(0,0,R-15,0,7);g.clip();
+  plat(g,id,n,-(tx-o.pied[0])*k-(id==='bazooka'?26:id==='cracheur'?22:0),-(ty-o.pied[1])*k+10,k);g.restore();
   for(let j=0;j<20;j++){g.beginPath();g.arc(0,0,R-10,j*Math.PI/10,(j+1)*Math.PI/10);g.lineWidth=13;g.strokeStyle=j%2?'#c9341f':'#f3b431';g.stroke()}
   g.lineWidth=3;g.strokeStyle='#2a1408';for(const r of [R-3,R-17]){g.beginPath();g.arc(0,0,r,0,7);g.stroke()}
   c.src=c.toDataURL();I[cle]=c;return cle;
