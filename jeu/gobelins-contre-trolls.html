@@ -267,9 +267,9 @@ function tuto(){
   if(S0.fait>1||S0.fait===1&&S0.tuto<6)S0.tuto=9;
   return S0.tuto;
 }
-function passerTuto(){S0.tuto=9;tu=null;sauver()}
-// pour toujours pouvoir faire l'achat demandé : le chef complète s'il manque de l'or
-const avance_or=prix=>{if(S0.or>=prix)return'';S0.or=prix;sauver();return'Tiens, un peu d’or, cadeau du chef ! '};
+function passerTuto(){S0.tuto=9;tu=null;gratis=false;sauver()}
+// les trois achats du tutoriel sont gratuits : vrai pendant que le chef guide un achat, faux dès qu'il est fait
+let gratis=false;
 const colle=t=>t.replace(/ ([!?:;])/g,' $1');   // pas de point d’exclamation tout seul à la ligne
 function chefParle(g,texte,haut){const p=el('div','',g,'parle');p.style.top=haut+'%';const i=el('img','',p);i.src=I.chef1.src;i.alt='';el('div',colle(texte),p);return p}
 function mainTuto(g,px,py){const m=el('div','',g,'main');m.innerHTML='<svg viewBox="0 0 66 76" width="100%" height="100%"><path d="'+MAIN+'" fill="#7fb53a" stroke="#1d2a0c" stroke-width="4" stroke-linejoin="round"/></svg>';m.style.left=px+'%';m.style.top=py+'%'}
@@ -293,20 +293,20 @@ function tutoAchat(){
   if(t===2){
     const fin=()=>{etapeSuivante(3);annonce('Seb est dans l’équipe ! Pendant le combat, touche son portrait et il crache le feu.','LANCER LA VAGUE 2',()=>lanceVague(2))};
     if(a('cracheur')){etapeSuivante(3);return lanceVague(2)}
-    const don=avance_or(GOBS.cracheur.prix);gobelins(aventure);
-    return guide('[aria-label="Seb"]','Bien joué ! '+don+'Maintenant, recrute un gobelin pour t’aider. Touche Seb, le cracheur de flammes !',()=>guide('button.vert','Lui, c’est mon préféré. Vas-y, recrute-le !',fin));
+    gratis=true;gobelins(aventure);
+    return guide('[aria-label="Seb"]','Bien joué ! Je t’offre un gobelin pour t’aider. Touche Seb, le cracheur de flammes !',()=>guide('button.vert','Lui, c’est mon préféré. Vas-y, recrute-le !',fin));
   }
   if(t===4){
     const fin=()=>{etapeSuivante(5);annonce('BOULETS EN FEU ! Tu pourras aussi acheter la cadence, pour tirer plus vite, et le nombre de boulets.','LANCER LA VAGUE 3',()=>lanceVague(3))};
     if(palier('catapulte',0)>1){etapeSuivante(5);return lanceVague(3)}
-    const don=avance_or(ARMES.catapulte.couts[0][0]);armes(aventure);
-    return guide('[aria-label="Catapulte"]',don+'Maintenant, ton arme ! Touche la catapulte.',()=>guide('button.vert','De simples cailloux ? Pfff. Améliore tes boulets, ils prendront feu !',fin));
+    gratis=true;armes(aventure);
+    return guide('[aria-label="Catapulte"]','Maintenant, ton arme ! Touche la catapulte, le chef offre l’amélioration.',()=>guide('button.vert','De simples cailloux ? Pfff. Améliore tes boulets, ils prendront feu !',fin));
   }
   if(t===6){
     const fin=()=>{etapeSuivante(9);annonce('Beau mur ! Les piques blessent les trolls, les pièges les attrapent. Tu sais tout. Maintenant, c’est toi le chef… euh non, c’est MOI !','LANCER L’ÉTAPE 2',()=>nouvelle(1))};
     if(fort(0)>0){etapeSuivante(9);return aventure()}
-    const don=avance_or(COUTS_FORT[0][0]);chateau(aventure,0);
-    return guide('button.vert',don+'Mon château est tout cassé ! Renforce le mur : il encaissera plus de coups.',fin);
+    gratis=true;chateau(aventure,0);
+    return guide('button.vert','Mon château est tout cassé ! Renforce le mur, c’est moi qui paie : il encaissera plus de coups.',fin);
   }
   aventure();
 }
@@ -375,14 +375,14 @@ function dessinLecon(){
   x.restore();
 }
 function accueil(){
-  partieTuto=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
+  partieTuto=gratis=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
   const s=el('div','',contenu,'scene'),f=el('img','',s);f.src=ACCUEIL;f.alt='Gobelin contre Troll';
   const zone=(label,x0,y0,l,hh,act,cls)=>{const b=bouton('',act,s,cls||'zone');b.setAttribute('aria-label',label);b.style.cssText='left:'+x0/20+'%;top:'+y0/11.25+'%;width:'+l/20+'%;height:'+hh/11.25+'%';return b};
   zone('Aventure',150,390,395,600,entree);
   [['armes','Mes armes',585],['gobelins','Mes gobelins',1022],['chateau','Mon château',1460]].forEach(([id,t,px])=>zone(t,px,390,392,600,()=>({armes,gobelins,chateau})[id](accueil)));
   zone('Or',128,58,160,56,()=>{},'compteur').textContent=S0.or;
   zone('Réglages',1640,40,315,95,reglages);
-  zone('Reset : tout effacer et repartir avec 10 000 pièces',1700,1020,260,80,()=>{S0={or:10000,fait:0,acquis:[],cadeau:1,paliers:{},equipe:[],arme:'catapulte'};sauver();accueil()},'petit').textContent='Reset';
+  zone('Reset : tout effacer et repartir de zéro',1700,1020,260,80,()=>{S0={or:0,fait:0,acquis:[],cadeau:1,paliers:{},equipe:[],arme:'catapulte'};sauver();accueil()},'petit').textContent='Reset';
   zone('Le livre des trolls',40,1020,330,80,()=>livre(accueil),'petit').textContent='Livre des trolls';
   if(tuto()<9&&I.chef1){const g=el('div','',s,'guide libre');chefParle(g,tuto()===1?'Hé, toi ! Des trolls attaquent MON château ! Touche Aventure, vite !':'Te revoilà ! Touche Aventure, on continue.',80).style.left='21%';mainTuto(g,17,62)}
 }
@@ -500,7 +500,7 @@ const BAC=[694,898,1102,1306];
 function etalage(s,derriere){
   for(const [id,[px,py]] of Object.entries(POS_CARTES)){
     const i=image(s,medaillon(id),px+46,py+4,300,300);i.style.clipPath='inset(0 0 12.5% 0)';
-    if(!a(id)){i.style.filter='brightness(.62) saturate(.55)';calque(s,'prix',GOBS[id].prix+' or',px+105,py+205,180,50)}
+    if(!a(id)){i.style.filter='brightness(.62) saturate(.55)';calque(s,'prix',gratis&&id==='cracheur'?'Gratuit':GOBS[id].prix+' or',px+105,py+205,180,50)}
     else if(!derriere){calque(s,'niv','Nv. '+niv6(id),px+28,py+22,112,42);if(S0.equipe.includes(id))calque(s,'coche','Équipé',px+235,py+22,125,42)}
   }
   BAC.forEach((cx,i)=>{const id=S0.equipe[i];if(id)image(s,medaillon(id),cx-84,941,168,168);else calque(s,'vide','+',cx-80,945,160,160)});
@@ -539,7 +539,7 @@ function pistes(s,noms,icones,p,couts,ouvert,choix,ici,D=FICHE){
     D.x.forEach((cx,k)=>{
       const fait=ouvert&&k<v,proche=ouvert&&k===v;
       calque(s,'pas'+(fait?' faite':proche?' proche':''),fait?'✓':proche?k+1:'🔒',cx-r,y+D.cy-r,D.d,D.d);
-      if(proche)calque(s,'cout',couts[i][k-1+dep]+' or',cx-D.cout[0]/2,y+D.cout[2],D.cout[0],D.cout[1]);
+      if(proche)calque(s,'cout',gratis&&i===0?'Gratuit':couts[i][k-1+dep]+' or',cx-D.cout[0]/2,y+D.cout[2],D.cout[0],D.cout[1]);
     });
     if(ouvert)toucher(s,'Choisir '+nom,D.choix[0],y+D.choix[1],D.choix[2],D.choix[3],()=>ici(i),'ligne'+(i===choix?' choisie':''));
   });
@@ -547,9 +547,9 @@ function pistes(s,noms,icones,p,couts,ouvert,choix,ici,D=FICHE){
 function achat(s,id,p,couts,ouvert,prixBase,choix,mot,obtenir,ici,zone=[1085,915,330,75],max=3,zoneRetour=[1085,1003,330,66]){
   let texte,prix,act;
   if(!ouvert){texte=mot+' · '+prixBase;prix=prixBase;act=obtenir}
-  else if(p[choix]<max){prix=couts[choix][p[choix]-1];texte='AMÉLIORER · '+prix;act=()=>{const n=p.slice();n[choix]++;S0.paliers[id]=n;if(choix===0&&S0.muni)delete S0.muni[id]}}
+  else if(p[choix]<max){prix=gratis?0:couts[choix][p[choix]-1];texte=prix?'AMÉLIORER · '+prix:'GRATUIT !';act=()=>{const n=p.slice();n[choix]++;S0.paliers[id]=n;if(choix===0&&S0.muni)delete S0.muni[id]}}
   else texte='AU MAXIMUM';
-  const b=toucher(s,'',...zone,()=>{S0.or-=prix;act();sauver();ici(ouvert?choix:undefined)},'vert',texte);
+  const b=toucher(s,'',...zone,()=>{S0.or-=prix;gratis=false;act();sauver();ici(ouvert?choix:undefined)},'vert',texte);
   b.disabled=!act||S0.or<prix;
   // retour arrière : on reperd un niveau et l'or est rendu en entier
   if(ouvert&&p[choix]>1){const rendu=couts[choix][p[choix]-2];
@@ -609,10 +609,10 @@ function detail(id,retour){
     const l=calque(s,'valeur',recrue?v(n):v(1),1122,y+42,380,48);
     if(recrue&&!max&&v(n+1)!==v(n)){el('i','➜',l);el('b',v(n+1),l)}
   });
-  const prix=!recrue?G0.prix:max?0:COUTS_NIV[n-1];
-  const b=toucher(s,'',1085,915,330,75,()=>{S0.or-=prix;
+  const prix=gratis||max&&recrue?0:!recrue?G0.prix:COUTS_NIV[n-1];
+  const b=toucher(s,'',1085,915,330,75,()=>{S0.or-=prix;gratis=false;
     if(recrue)(S0.niveaux=S0.niveaux||{})[id]=n+1;else{S0.acquis.push(id);if(S0.equipe.length<4)S0.equipe.push(id)}
-    sauver();ici()},'vert',!recrue?'RECRUTER · '+prix:max?'NIVEAU MAX':'NIVEAU '+(n+1)+' · '+prix);
+    sauver();ici()},'vert',!recrue?prix?'RECRUTER · '+prix:'GRATUIT !':max?'NIVEAU MAX':'NIVEAU '+(n+1)+' · '+prix);
   b.disabled=recrue&&max||S0.or<prix;
   if(recrue){
     if(n>1){const rendu=COUTS_NIV[n-2];toucher(s,'Redescendre d’un niveau et récupérer '+rendu+' pièces',1085,1003,330,66,()=>{S0.niveaux[id]=n-1;S0.or+=rendu;sauver();ici()},'petit','− 1 NIVEAU · +'+rendu)}
@@ -652,7 +652,7 @@ function chateau(retour,choix){
         'pp'+(pouvoirIci&&!fait?(proche?' appel':' eteint'):''));
       if(pouvoirIci&&fait)image(s,'pp_fait',cx+10,cy+8,36,36,'pp');
       if(proche&&!pouvoirIci)calque(s,'chiffre',k+1,cx-d/2,cy-d/2,d,d);
-      if(proche)calque(s,'cout',COUTS_FORT[i][k]+' or',cx-50,cy+(pouvoirIci?41:32),100,28);
+      if(proche)calque(s,'cout',gratis&&i===0?'Gratuit':COUTS_FORT[i][k]+' or',cx-50,cy+(pouvoirIci?41:32),100,28);
     });
     toucher(s,'Choisir '+['Mur','Pique','Piège'][i],1128,[332,519,706][i],664,168,()=>ici(i),'ligne'+(i===choix?' choisie':''));
   }
@@ -2044,7 +2044,6 @@ function boucle(n){const t=Math.min(.033,(n-prec)/1000||0);
   // la suite est programmée d'abord : une erreur ne peut plus arrêter le jeu pour de bon
   requestAnimationFrame(boucle);prec=n;if(!imagesPretes)return;
   if(actif&&!figer(t))maj(t*allure);dessin()}
-if(!S0.cadeau){S0.or+=10000;S0.cadeau=1;sauver()}
 let imagesPretes=false;
 nettete();accueil();requestAnimationFrame(boucle);
 // écran de chargement : le jeu ne commence que quand toutes les images sont là ; une image ratée est redemandée
