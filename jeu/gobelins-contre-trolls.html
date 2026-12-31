@@ -399,6 +399,9 @@ function pause(){
   ouvrir('Pause','Vitesse du jeu');
   choixVitesse(pause);
   const r=el('div','',contenu,'rang');bouton('Reprendre',()=>{menu.style.display='none';actif=true},r,'combat');
+  // abandon en deux touchers, pour ne pas perdre la manche par erreur
+  el('p','Si tu abandonnes, tu gardes ton or, mais l’étape est à refaire.',contenu);
+  const q=el('div','',contenu,'rang'),b=bouton('Abandonner la manche',()=>{if(b.dataset.sur){tu=null;sauver();accueil()}else{b.dataset.sur=1;b.textContent='Toucher encore : retour à l’accueil'}},q);
 }
 function roue(){
   const [px,py]=ROUE;x.save();x.translate(px,py);x.lineJoin='round';
