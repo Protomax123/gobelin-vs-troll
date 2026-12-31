@@ -39,13 +39,14 @@ html=re.sub(r'<meta name="claude:search"[^>]*>\n?','',html)
 assert html.count('</head>')==1;html=html.replace('</head>',tetes)
 assert html.count('<body>')==1;html=html.replace('<body>','<body>\n<div id="tourne"><img src="icones/icone-192.png" alt="">Tourne ton téléphone !</div>')
 # en pause tant que le téléphone est droit
-o="if(actif)maj(t*allure);";assert html.count(o)==1
-html=html.replace(o,"if(actif&&!DROIT.matches)maj(t*allure);")
+o="if(actif&&!figer(t))maj(t*allure);";assert html.count(o)==1
+html=html.replace(o,"if(actif&&!DROIT.matches&&!figer(t))maj(t*allure);")
 o="function boucle(n){";html=html.replace(o,"const DROIT=matchMedia('(orientation:portrait) and (pointer:coarse)');\n"+o)
 # installer : bouton sur l'accueil tant que le jeu tourne dans le navigateur, et plein écran sur Android
 installe="""<style>
 #installer{position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;display:none;background:#2e5c1e;border-color:#e9ffd0;color:#fff;white-space:nowrap}
 #installer.oui.accueil{display:block}
+body:has(#installer.oui.accueil) .guide.libre .parle{top:60%!important}
 #aide{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:#1d1420e6;padding:16px}
 #aide div{max-width:420px;background:#fdf1d2;color:#2a1a14;border:4px solid #2a1a14;border-radius:16px;padding:14px 18px;text-align:left;font-size:15px}
 #aide ol{margin:8px 0 12px;padding-left:20px}#aide li{margin:6px 0}

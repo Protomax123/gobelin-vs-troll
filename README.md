@@ -17,4 +17,4 @@ Jeu web mobile (format paysage).
   puis `git checkout test && git merge main && git push origin test`.
 - Les numéros (`v2`, `v3`…) dans les intitulés permettent de revenir en arrière.
 
-Avant chaque envoi : `node outils/verifier.js && python3 outils/construire.py && node outils/verifier_demarrage.js`
+Avant chaque envoi : `node outils/verifier.js && python3 outils/construire.py && node outils/verifier_demarrage.js && node outils/verifier_tutoriel.js`
