@@ -514,7 +514,7 @@ function lancer(){
   dire('debut',1,2.4);
 }
 const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'}};
-const arret=m=>MUR+(m.type==='mont'?85:35);
+const arret=m=>mur()+(m.type==='mont'?85:35);
 // image : largeur, hauteur de case, largeur et hauteur à l'écran, ancre x et y, nombre de poses
 const SPR={
  punk:{m:[198,210,158.4,168,79.2,164,20],a:[190,210,181,200,112,191,8]},
@@ -628,13 +628,13 @@ function pouvoirsChateau(t){
   for(const g of Object.values(cp))g.cd=Math.max(0,g.cd-t);
   const l=cp.lave;
   if(l.t>0){l.t-=t;l.tic-=t;
-    if(l.tic<=0){l.tic=.5;for(const m of trolls)if(m.x<470)frapper(m,2+Math.floor(d/3),'feu')}
-    if(Math.random()<t*26)flamme(300+Math.random()*160,SOL-2,7+Math.random()*7)}
+    if(l.tic<=0){l.tic=.5;for(const m of trolls)if(m.x<470+avance())frapper(m,2+Math.floor(d/3),'feu')}
+    if(Math.random()<t*26)flamme(300+avance()+Math.random()*160,SOL-2,7+Math.random()*7)}
   cp.herse.t=Math.max(0,cp.herse.t-t);
   const f=cp.fosse;
   if(f.t>0){const avant=f.t;f.t-=t;
     // la trappe met un instant à s'ouvrir, puis avale ceux qui sont dessus
-    if(avant>1.3&&f.t>0){if(f.t<=2.15)for(const m of trolls){if(m.x>=470||m.pv<=0)continue;
+    if(avant>1.3&&f.t>0){if(f.t<=2.15)for(const m of trolls){if(m.x>=470+avance()||m.pv<=0)continue;
       if(!m.boss){chutes.push({type:m.type,x:m.x,k:m.t,t:0});m.pv=0;m.bou=0;m.vu=0;m.fant=0;m.avale=1}
       else if(!m.tombe){m.tombe=1;m.pv-=m.max*.35;m.stop=1.5}}}
     else for(const m of trolls)m.tombe=0}
@@ -642,7 +642,7 @@ function pouvoirsChateau(t){
 }
 const CHAUDRON=[[262,240],[262,240],[262,240],[262,240],[268,300],[276,294]];
 function chaudronRempart(g=x){
-  if(fort(0)<4)return;const [cx,cy]=CHAUDRON[murVisuel()],verse=g===x&&cp.lave.t>0;
+  if(fort(0)<4)return;const [ca,cb]=CHAUDRON[murVisuel()],cx=cX(ca),cy=cY(cb),verse=g===x&&cp.lave.t>0;
   if(!verse){img('chaudron',cx-26,cy-44,52,g);return}
   img('chaudron_v',cx-28,cy-52,62,g);
   // la coulée descend du bec jusqu'à la flaque
@@ -652,17 +652,17 @@ function chaudronRempart(g=x){
 }
 function solChateau(){
   const l=cp.lave;
-  if(l.t>0){x.globalAlpha=Math.min(1,l.t*2,(dureeLave()-l.t)*3+.2);img('lave_sol',278,SOL-44,200);x.globalAlpha=1}
+  if(l.t>0){x.globalAlpha=Math.min(1,l.t*2,(dureeLave()-l.t)*3+.2);img('lave_sol',278+avance(),SOL-44,200);x.globalAlpha=1}
 }
 function devantChateau(){
   const h=cp.herse,i=I.herse;
   if(h.t>0&&i.width){
     const monte=Math.min(1,(1.5-h.t)/.14),L=215,H=L*i.height/i.width;
-    x.save();x.globalAlpha=Math.min(1,h.t*3);x.beginPath();x.rect(260,SOL-190,300,220);x.clip();
-    x.drawImage(i,290,SOL+26-H+(1-monte)*H,L,H);x.restore();
+    x.save();x.globalAlpha=Math.min(1,h.t*3);x.beginPath();x.rect(260+avance(),SOL-190,300,220);x.clip();
+    x.drawImage(i,290+avance(),SOL+26-H+(1-monte)*H,L,H);x.restore();
   }
   const f=cp.fosse;
-  if(f.t>0){const i=I[f.t>2.15?'trappe0':'trappe1'];if(i.width){const L=190,h=L*i.height/i.width;x.globalAlpha=Math.min(1,f.t*3);x.drawImage(i,292,SOL+28-h,L,h);x.globalAlpha=1}}
+  if(f.t>0){const i=I[f.t>2.15?'trappe0':'trappe1'];if(i.width){const L=190,h=L*i.height/i.width;x.globalAlpha=Math.min(1,f.t*3);x.drawImage(i,292+avance(),SOL+28-h,L,h);x.globalAlpha=1}}
   for(const c of chutes){const k=c.t/.7,p=portraitTroll(c.type,monde(niv)),H=145*c.k*(1-k*.85),L=H*p.width/p.height;
     x.save();x.globalAlpha=1-k*k;x.translate(c.x,SOL-55*c.k+k*k*70);x.rotate(k*2.6);x.drawImage(p,-L/2,-H/2,L,H);x.restore()}
 }
@@ -687,11 +687,12 @@ const PARAPET=[
  [6,273,14,269,20,271,21,289,23,279,28,277,39,279,40,294,42,294,43,285,50,282,60,285,62,300,65,300,65,291,73,289,83,291,83,272,93,266,101,269,103,265,110,260,117,262,118,258,125,255,131,258,140,262,155,265,158,268,166,265,175,268,176,277,186,273,193,276,194,285,196,284,196,271,206,266,211,267,211,228,219,225,227,227,228,222,238,221,291,221],
  [49,318,57,316,62,319,62,324,64,325,69,321,77,324,78,335,80,335,80,328,87,326,94,330,94,341,96,341,97,334,104,333,110,335,111,350,113,349,114,340,121,339,126,342,127,328,135,325,141,328,143,325,150,321,155,323,156,319,164,316,171,320,173,322,179,320,185,324,187,327,193,325,200,328,200,334,208,330,215,332,216,326,225,323,231,325,231,292,240,288,246,290,255,287,263,283,295,290],
  [50,320,60,320,62,314,65,321,75,327,76,319,79,328,84,330,92,317,98,332,102,330,101,337,113,342,117,333,121,343,126,345,126,334,132,317,139,333,144,331,148,322,152,332,156,326,164,309,171,325,176,330,180,321,184,330,189,333,195,317,200,333,203,337,206,328,210,337,213,335,214,326,218,331,219,328,225,314,229,322,229,294,235,280,240,294,243,284,248,284,256,287,263,270,270,287,278,283,284,292,291,279,297,294]];
-function parapetDevant(g,x0=-8,x1=300){
-  const v=murVisuel(),pts=PARAPET[v],[w,hh]=FORT[v],n=pts.length;
+const chefPieds=()=>{const [a,b]=CHEF_PIEDS[murVisuel()];return[cX(a),cY(b)]};
+function parapetDevant(g,x0=-40,x1=440){
+  const v=murVisuel(),pts=PARAPET[v].map((q,k)=>k%2?cY(q):cX(q)),[w,hh]=FORT[v],n=pts.length;
   g.save();g.beginPath();g.rect(x0,0,x1-x0,540);g.clip();
   g.beginPath();g.moveTo(pts[0],pts[1]);for(let k=2;k<n;k+=2)g.lineTo(pts[k],pts[k+1]);for(let k=n-2;k>=0;k-=2)g.lineTo(pts[k],pts[k+1]+42);g.closePath();g.clip();
-  img('fort'+v,-8,BAS-hh*EF,w*EF,g);g.restore();
+  const t=taille();img('fort'+v,t[1],BAS-hh*EF*t[0],w*EF*t[0],g);g.restore();
 }
 const chef={acte:'guette',at:0,dx:0,sens:1,b0:3.2,pose:0,t:0,texte:'',bt:0,pause:6,alarme:false,fete:0,dernier:{}};
 function replique(k){
@@ -718,7 +719,7 @@ function vieChef(t){
   const but=chef.acte==='court'?Math.sin(chef.at*8)*15:chef.dx*.9;chef.dx+=(but-chef.dx)*Math.min(1,t*12);
 }
 function dessinChef(g=x){
-  const enJeu=g===x,[cx,cy]=CHEF_PIEDS[murVisuel()],now=performance.now();
+  const enJeu=g===x,[cx,cy]=chefPieds(),now=performance.now();
   let pose=0,h=0,rot=0,sx=1,sy=1,px=cx;
   if(enJeu){
     const force=chef.t>0?['guette','crie','saute','court'][chef.pose]:null,acte=force||chef.acte;px+=chef.dx;
@@ -730,14 +731,14 @@ function dessinChef(g=x){
     else if(acte==='tourne'){pose=2;h=14;sx=Math.cos(now/85);if(Math.abs(sx)<.45)sx=sx<0?-.45:.45}
     else{bond(210,6);sx*=chef.sens;rot=Math.sin(now/160)*.05}
   }
-  const i=I['chef'+pose];if(!i.width)return;const H=100,L=H*i.width/i.height;
+  const i=I['chef'+pose];if(!i.width)return;const H=100*Math.sqrt(taille()[0]),L=H*i.width/i.height;
   if(enJeu)ombre(px,cy-4,48-h*.5,.5);
   g.save();g.translate(px,cy-h);g.rotate(rot);g.scale(sx,sy);g.drawImage(I[relief('chef'+pose)],-L/2,-H,L,H);g.restore();
   parapetDevant(g,px-46,px+46);
 }
 function bulleChef(){
   if(chef.bt<=0||!chef.texte)return;
-  const [cx,cy]=CHEF_PIEDS[murVisuel()],max=235,fort_=chef.texte.replace(/[^A-ZÀÇÉÈÊ]/g,'').length>chef.texte.length*.5,T=fort_?20:17;
+  const [cx,cy]=chefPieds(),max=235,fort_=chef.texte.replace(/[^A-ZÀÇÉÈÊ]/g,'').length>chef.texte.length*.5,T=fort_?20:17;
   x.save();x.font='900 '+T+'px ui-rounded,Trebuchet MS,sans-serif';x.textAlign='center';x.textBaseline='middle';
   const lignes=[''];
   for(const mot of chef.texte.split(' ')){const essai=(lignes[lignes.length-1]+' '+mot).trim();
@@ -942,7 +943,7 @@ function creer(){
   const pvie=type==='chev'?Math.max(1,Math.round(vies*.75)):vies,bou=type==='chev'?Math.max(1,Math.round(vies*.5)):0;
   if(!(S0.vus||[]).includes(type)){S0.vus=[...(S0.vus||[]),type];sauver()}
   if(boss)dire('boss',3,2.6);
-  trolls.push({x:1010,x0:Math.random(),type,pv:pvie,max:pvie,vu:pvie,bou,boumax:bou,tot:pvie+bou,fant:pvie+bou,boss,t:boss?1.75:1,v:Math.min(150,42+d*5+Math.random()*18)*(boss?.6:1)*T.v,p:Math.random()*6,coup:0,brule:1});
+  trolls.push({x:1010+avance(),x0:Math.random(),type,pv:pvie,max:pvie,vu:pvie,bou,boumax:bou,tot:pvie+bou,fant:pvie+bou,boss,t:boss?1.75:1,v:Math.min(150,42+d*5+Math.random()*18)*(boss?.6:1)*T.v,p:Math.random()*6,coup:0,brule:1});
 }
 
 function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height}}
@@ -1046,7 +1047,7 @@ function maj(t){
     }
   }
   lave(t);bruler(t);pouvoirsChateau(t);vieChef(t);animer(t);vieSouffles(t);
-  PIEGES.slice(0,fort(2)).forEach((px,i)=>{
+  PIEGES.slice(0,fort(2)).forEach((px,i)=>{px+=avance();
     repos[i]=Math.max(0,repos[i]-t);if(repos[i])return;
     const m=trolls.find(o=>Math.abs(o.x-px)<22);
     if(m){repos[i]=fort(2)>=5?5:9;frapper(m,2+Math.floor(d/3));m.stop=m.boss?.8:2;bang.push({x:px,y:SOL-25,z:35,t:.35});
@@ -1163,14 +1164,14 @@ let pouvoir={},graines=[],ronces=[],meteores=[],tonneaux=[],explosions=[],fusees
 const neuf=()=>Object.fromEntries(Object.keys(GOBS).map(id=>[id,{cd:0,t:-1,n:0}]));
 function invoquer(i){
   const id=S0.equipe[i],g=pouvoir[id];if(!g||g.cd>0)return;g.cd=recharger(id);
-  if(id==='kamikaze')tonneaux.push({x:MUR+30,d:0});else if(id==='helico'){if(helico){g.cd=0;return}helico={t:0,n:0,x:DEPART[0],y:DEPART[1],cibles:[]}}else{g.t=0;g.n=0}
+  if(id==='kamikaze')tonneaux.push({x:mur()+30,d:0});else if(id==='helico'){if(helico){g.cd=0;return}helico={t:0,n:0,x:DEPART[0],y:DEPART[1],cibles:[]}}else{g.t=0;g.n=0}
 }
 function cible(n){const l=[...trolls].sort((u,v)=>(v.boss-u.boss)||(u.x-v.x));return l[n%l.length]}
 // l'Looping : décolle du rempart, va larguer ses caisses sur les trolls, puis rentre
 const MONTEE=1.3,ENTRE=.5,RETOUR=1.4,CHUTE=.65,HY=170,DEPART=[105,285];
 function visee(n){
   // le paquet de trolls le plus serré, en tenant compte de leur marche pendant le vol
-  const l=trolls.map(o=>({o,x:Math.max(MUR+50,o.x-(o.x>arret(o)?o.v*(MONTEE+CHUTE+n*ENTRE):0))}));
+  const l=trolls.map(o=>({o,x:Math.max(mur()+50,o.x-(o.x>arret(o)?o.v*(MONTEE+CHUTE+n*ENTRE):0))}));
   if(!l.length)return 480+n*150;
   const score=q=>l.filter(u=>Math.abs(u.x-q.x)<130).length+(q.o.boss?3:0),pris=caisses.map(c=>c.x).concat(helico.cibles);
   const libres=l.filter(q=>pris.every(x=>Math.abs(x-q.x)>150));
@@ -1219,7 +1220,7 @@ function lave(t){
     k.t+=t;const total=palier('fronde',1);
     while(k.n<total&&k.t>.8+k.n*.55){
       const o=cible(k.n),T=.7,[sx,sy]=pos(270,282);
-      const tx=o?Math.max(MUR+40,o.x-(o.x>arret(o)?o.v*T:0)):430+k.n*130,ty=SOL-15;
+      const tx=o?Math.max(mur()+40,o.x-(o.x>arret(o)?o.v*T:0)):430+k.n*130,ty=SOL-15;
       graines.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy-G*T*T/2)/T,t:T});k.n++;
     }
     if(k.t>.8+(total-1)*.55+.8)k.t=-1;
@@ -1239,8 +1240,8 @@ function lave(t){
   if(f&&f.t>=0){
     f.t+=t;const total=(palier('cracheur',0)>1?9:6)*(deux()?2:1),pas=1.1/total;
     while(f.n<total&&f.t>.9+f.n*pas){
-      const vise=f.n%2===0&&trolls.length?trolls[Math.floor(Math.random()*trolls.length)].x-40:MUR+80+Math.random()*560;
-      meteores.push({x:Math.max(MUR+40,Math.min(930,vise))-150,y:-30,vx:200,vy:(SOL+10)/.75});f.n++;
+      const vise=f.n%2===0&&trolls.length?trolls[Math.floor(Math.random()*trolls.length)].x-40:mur()+80+Math.random()*560;
+      meteores.push({x:Math.max(mur()+40,Math.min(930,vise))-150,y:-30,vx:200,vy:(SOL+10)/.75});f.n++;
     }
     if(f.t>DUREE)f.t=-1;
   }
@@ -1312,14 +1313,19 @@ function choixArmes(){
 const RONCES=1.1,PIEGES=[405,445,485];let repos=[0,0,0];
 function defenses(g=x,vitrine){
   const n=fort(2),nom=n>=6?'piege3':n>=5?'piege2':'piege';
-  PIEGES.slice(0,n).forEach((px,i)=>{if(vitrine)px=420+i*75;g.globalAlpha=!vitrine&&repos[i]?.4:1;
+  PIEGES.slice(0,n).forEach((px,i)=>{if(vitrine)px=405+i*50;px+=avance();g.globalAlpha=!vitrine&&repos[i]?.4:1;
     if(nom==='piege')img(nom,px-30,SOL-24,60,g);else img(nom,px-34,SOL-30,68,g);g.globalAlpha=1});
 }
 // rempart : largeur, hauteur, puis emplacement de l'arme sur la plateforme (dans le dessin)
 const FORT=[[633,555,255,225],[628,723,295,330],[614,787,310,360],[653,762,372,292],[653,659,425,305],[653,661,425,305]],EF=.5,BAS=490;
 // centre des roues de l'arme sur chaque pont, et sa taille : elle est posée dans le château, derrière le parapet
+// taille de chaque niveau de château : il grandit à chaque amélioration. Échelle du dessin, bord gauche, avancée du mur vers les trolls
+// (PONT, CHEF_PIEDS, PARAPET, CHAUDRON et SEB_PLACE sont relevés à l'échelle 1 ; cX et cY les placent à la bonne taille)
+const TAILLES=[[.9,-8,0],[.9,-8,0],[.94,-8,0],[.97,-8,0],[1.02,-9,4],[1.2,-26,42],[1.3,-32,64]];
+const taille=()=>TAILLES[fort(0)],avance=()=>taille()[2],mur=()=>MUR+avance();
+const cX=v=>taille()[1]+(v+8)*taille()[0],cY=v=>BAS+(v-BAS)*taille()[0];
 const PONT=[[158,334,.74],[160,290,.76],[162,270,.76],[158,250,.74],[168,309,.76],[168,310,.76]];
-const plateforme=()=>PONT[murVisuel()];
+const plateforme=()=>{const [a,b,k]=PONT[murVisuel()];return[cX(a),cY(b),k*Math.min(1.08,taille()[0])]};
 // tout ce qui est posé sur le rempart est dessiné à partir du point (135,388)
 const pos=(px,py)=>{const [ax,ay,k]=plateforme();return[ax+(px-138)*k,ay+(py-357)*k]};
 // arbalète et mortier : mêmes repères que la catapulte, points mesurés dans les dessins
@@ -1456,7 +1462,7 @@ function surRempart(f,g=x){const [ax,ay,k]=plateforme();g.save();g.translate(ax,
 // plateau tournant, dans la matière du château, sur lequel l'arme est fixée
 const SOCLE=[['#a8713f','#7a4c28','#4a2c17'],['#a8713f','#7a4c28','#4a2c17'],['#8d8a86','#6a5a4c','#3a3230'],['#aeac98','#85867a','#55564e'],['#aeac98','#85867a','#55564e'],['#4d4a5c','#33313f','#b98a35']];
 function socle(g){
-  const v=murVisuel(),[ax,ay,k]=PONT[v],[haut,bas,bord]=SOCLE[v],rx=94*k,ry=31*k;
+  const v=murVisuel(),[ax,ay,k]=plateforme(),[haut,bas,bord]=SOCLE[v],rx=94*k,ry=31*k;
   const rond=(y,a,b,c)=>{g.beginPath();g.ellipse(ax,y,a,b,0,0,7);g.fillStyle=c;g.fill()};
   g.save();g.globalAlpha=.4;rond(ay+8,rx+7,ry+5,'#140a18');g.globalAlpha=1;
   rond(ay+6,rx+1.5,ry+1.5,'#2a1a14');rond(ay+5,rx,ry,bord);rond(ay,rx+1,ry+1,'#2a1a14');
@@ -1468,11 +1474,11 @@ function socle(g){
   g.restore();
 }
 function rempart(g=x){
-  const [w,hh]=FORT[murVisuel()];img('fort'+murVisuel(),-8,BAS-hh*EF,w*EF,g);
+  const [w,hh]=FORT[murVisuel()];const t=taille();img('fort'+murVisuel(),t[1],BAS-hh*EF*t[0],w*EF*t[0],g);
   socle(g);
   if(g!==x){surRempart(()=>{if(arme()==='catapulte')catapulte(g);else if(arme()==='arbalete')arbalete(g,0,0);else mortier(g)},g);parapetDevant(g)}
 }
-function piquets(g=x){const n=piqueVisuel();if(n){const i=I['pique'+n];if(i.width)g.drawImage(i,258,BAS+4-i.height*.68,i.width*.68,i.height*.68)}}
+function piquets(g=x){const n=piqueVisuel();if(n){const i=I['pique'+n];const k=.68*Math.sqrt(taille()[0]);if(i.width)g.drawImage(i,258+avance(),BAS+4-i.height*k,i.width*k,i.height*k)}}
 // cadres des dessins de Seb : largeur, hauteur, pieds ; il grossit à chaque look
 // pour chaque look : centre du jet, son début et sa demi-largeur dans le dessin
 const JET_SEB=[[151,80,119,26],[210,77,144,57],[229,86,159,64],[252,125,177,71],[252,123,176,71],[296,130,197,80]];
@@ -1483,7 +1489,7 @@ function cracheur(i){
   if(i===1&&!deux())return;
   const t=pouvoir.cracheur?pouvoir.cracheur.t:-1;if(t<0)return;
   const n=lookSeb(),[w,h,ax,ay]=SEB[n-1],now=performance.now();
-  const [px,py]=SEB_PLACE[murVisuel()][i];
+  const [sa,sb]=SEB_PLACE[murVisuel()][i],px=cX(sa),py=cY(sb);
   let pose='attend',sx=1,sy=1,dy=0,dx=0,alpha=1;
   if(t<.3){const u=t/.3;dy=-90*(1-u*u);alpha=Math.min(1,u*3);sy=1.08}                 // il saute sur le rempart
   else if(t<.9){const u=(t-.3)/.6;pose='souffle';sx=1+.14*u;sy=1+.08*u;dx=Math.sin(now/22+i)*2.5*u;if(t<.42){sy=.86;sx=1.14}}  // il prend son souffle
