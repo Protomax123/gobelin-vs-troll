@@ -12,6 +12,6 @@ Jeu web mobile (format paysage).
 ## Mise en ligne
 - Branche `test` : site de test, pour essayer ensemble.
 - Branche `main` : production. On n'y touche qu'après un « en prod » explicite de Robin.
-- Chaque mise en production reçoit un numéro (`v1`, `v2`…) pour pouvoir revenir en arrière.
+- Chaque mise en production est un commit de fusion numéroté sur `main` (« v2 : … »), pour pouvoir revenir en arrière.
 
 Avant chaque envoi : `node outils/verifier.js && python3 outils/construire.py`
