@@ -79,7 +79,13 @@ installe="""<style>
 </script>"""
 html=html.replace('</body>',installe+'\n</body>',1)
 assert html.count('</body>')==1
-html=html.replace('</body>',"<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>\n</body>")
+# mise à jour : l'appli la cherche au lancement et à chaque retour dessus, puis se recharge seule, mais seulement sur l'écran d'accueil
+html=html.replace('</body>',"""<script>if('serviceWorker' in navigator)addEventListener('load',()=>{
+  const S=navigator.serviceWorker;let avait=!!S.controller;
+  S.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})}));
+  const recharge=()=>{if(!actif&&contenu.querySelector('img[alt="Gobelin contre Troll"]'))location.reload();else setTimeout(recharge,1000)};
+  S.addEventListener('controllerchange',()=>{if(!avait){avait=true;return}recharge()});
+})</script>\n</body>""")
 open(D+'/index.html','w').write(html)
 fichiers=['./','index.html','manifest.webmanifest']+sorted(vus.values())+['icones/'+f for f in sorted(os.listdir(D+'/icones'))]
 version=hashlib.sha1(html.encode()+b''.join(open(D+'/'+f,'rb').read() for f in fichiers[1:])).hexdigest()[:8]
