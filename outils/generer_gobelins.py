@@ -131,6 +131,7 @@ def main(ids):  # noqa
                 # dans la bouche et devant l'épaule, on ne garde que le feu
                 hsv = cv2.cvtColor(src, cv2.COLOR_RGB2HSV); v = hsv[..., 2] / 255.; s = hsv[..., 1] / 255.
                 feu = np.clip((v - .72) / .2, 0, 1) if k < 5 else np.clip((v - .5) / .3, 0, 1)
+                if k < 4: feu = feu * np.clip((s - .12) / .12, 0, 1)                     # pas le fond blanc entre les dents
                 fl[..., 3] = np.where(md, 255 * cv2.GaussianBlur(feu.astype(np.float32), (0, 0), 1.5), fl[..., 3])
                 fl[..., :3] = np.where(md[..., None], src, fl[..., :3])
                 hf = cv2.cvtColor(fl[..., :3], cv2.COLOR_RGB2HSV); hh = hf[..., 0] * 2.
