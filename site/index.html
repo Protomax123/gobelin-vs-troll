@@ -551,7 +551,7 @@ function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tir
 function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
-  menu.style.display='none';angle=AANG;repos=[0,0,0];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();chutes=[];morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
+  menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();chutes=[];morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
   dire('debut',1,2.4);
 }
 const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'}};
@@ -756,20 +756,20 @@ function vieChef(t){
 }
 function dessinChef(g=x){
   const enJeu=g===x,[cx,cy]=chefPieds(),now=performance.now();
-  let pose=0,h=0,rot=0,sx=1,sy=1,px=cx;
+  let pose=0,h=0,rot=0,sx=1,px=cx;
   if(enJeu){
     const force=chef.t>0?['guette','crie','saute','court'][chef.pose]:null,acte=force||chef.acte;px+=chef.dx;
-    const bond=(v,H)=>{const s=Math.abs(Math.sin(now/v));h=H*s;const e=Math.max(0,1-s*3);sy=1-.2*e+.05*s;sx=1+.18*e-.04*s};
-    if(acte==='saute'){pose=2;bond(150,30);rot=Math.sin(now/150)*.12}
-    else if(acte==='crie'){pose=1;const v=Math.sin(now/45);sx=1+.05*v;sy=1+.04*v;rot=.07+Math.sin(now/90)*.05;h=Math.abs(Math.sin(now/110))*5}
-    else if(acte==='rage'){pose=Math.floor(now/240)%2?1:2;bond(75,12);rot=Math.sin(now/38)*.06}
-    else if(acte==='court'){pose=3;bond(70,9);sx*=Math.cos(chef.at*8)>0?-1:1;rot=Math.sin(now/70)*.09}
-    else if(acte==='tourne'){pose=2;h=14;sx=Math.cos(now/85);if(Math.abs(sx)<.45)sx=sx<0?-.45:.45}
-    else{bond(210,6);sx*=chef.sens;rot=Math.sin(now/160)*.05}
+    const bond=(v,H)=>{h=H*Math.abs(Math.sin(now/v))};
+    if(acte==='saute'){pose=2;bond(150,32);rot=Math.sin(now/150)*.13}
+    else if(acte==='crie'){pose=1;rot=.08+Math.sin(now/70)*.06;h=Math.abs(Math.sin(now/110))*6}
+    else if(acte==='rage'){pose=Math.floor(now/240)%2?1:2;bond(75,13);rot=Math.sin(now/45)*.08}
+    else if(acte==='court'){pose=3;bond(70,9);sx=Math.cos(chef.at*8)>0?-1:1;rot=Math.sin(now/70)*.10}
+    else if(acte==='tourne'){pose=2;h=16;const c=Math.cos(now/95);sx=(c<0?-1:1)*Math.max(.62,Math.abs(c))}
+    else{bond(210,6);sx=chef.sens;rot=Math.sin(now/160)*.05}
   }
   const i=I['chef'+pose];if(!i.width)return;const H=100*Math.sqrt(taille()[0]),L=H*i.width/i.height;
   if(enJeu)ombre(px,cy-4,48-h*.5,.5);
-  g.save();g.translate(px,cy-h);g.rotate(rot);g.scale(sx,sy);g.drawImage(I[relief('chef'+pose)],-L/2,-H,L,H);g.restore();
+  g.save();g.translate(px,cy-h);g.rotate(rot);g.scale(sx,1);if(enJeu){const f=pouvoir.cracheur,c=f&&f.t>.9&&f.t<2.1?.75:0,e=eclairage(px,cy-50);e[1]=Math.min(1,e[1]+c);eclaire(g,'chef'+pose,'chef'+pose,1,0,-L/2,-H,L,H,sx<0?[e[1],e[0]]:e)}else g.drawImage(I['chef'+pose],-L/2,-H,L,H);g.restore();
   parapetDevant(g,px-46,px+46);
 }
 function bulleChef(){
@@ -812,30 +812,42 @@ function ombre(px,py,l,a=.45){
   x.fillStyle=g;x.beginPath();x.arc(0,0,l/2,0,7);x.fill();x.restore();
 }
 // posture d'un troll, autour de ses pieds : pas lourd, élan avant de frapper, recul quand il encaisse
+let lumieres=[];
+// d'où vient la lueur sur un personnage : force (négative = à sa gauche)
+function eclairage(px,py){
+  let g=0,r=0;const plus=(X,Y,f)=>{const dx=X-px,v=f/(1+(dx*dx+(Y-py)*(Y-py))/9000);if(dx<0)g+=v;else r+=v};
+  for(const o of lumieres){const u=o.t/o.vie;plus(o.x,o.y,o.f*(1-u)*(1-u)*Math.min(1,u*14+.4))}
+  for(const o of foyers)plus(o.x,SOL-25,.55*(1-o.t/.6));
+  for(const o of meteores)plus(o.x,o.y,.28);
+  for(const o of tonneaux)plus(o.x,SOL-70,.5);
+  if(cp.lave.t>0)plus(360+avance(),SOL-10,.8);
+  const k=.85/Math.max(.85,g+r);return[g*k,r*k];
+}
+// dessine une image de planche avec sa lumière ; base = nom du relief
+function eclaire(g,cle,base,nb,pose,X,Y,L,H,lu){
+  const e=M3.planche(cle,base,nb,pose,0);
+  if(!e){const i=I[relief(cle)],w=i.width/nb;g.drawImage(i,pose*w,0,w,i.height,X,Y,L,H);return}
+  const w=e.h.width/nb;g.drawImage(e.h,pose*w,0,w,e.h.height,X,Y,L,H);
+  if(lu)for(const k of [1,2]){const f=lu[k-1];if(f<.04)continue;const q=M3.planche(cle,base,nb,pose,k);if(!q)continue;const l=q.h.width/nb,a=g.globalAlpha;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*f;g.drawImage(q.h,pose*l,0,l,q.h.height,X,Y,L,H);g.restore()}
+}
 function posture(m,marche){
-  const c=Math.max(0,m.choc||0);let a=0,dx=0,dy=0,sx=1,sy=1;
+  const c=Math.max(0,m.choc||0);let a=0,dx=0,dy=0;
   if(marche){} // le balancement est déjà dans les images de marche
-  else{const k=Math.max(0,m.coup);
-    if(k<.35){const u=1-k/.35;a=.16*u;dx=9*u;sy=1+.06*u}          // il arme son coup
-    else if(k>.75){const u=(k-.75)/.25;a=-.2*u;dx=-17*u;sx=1+.1*u;sy=1-.08*u} // il frappe
-    else sy=1+Math.sin(performance.now()/260+m.p)*.02}
+  else{const k=Math.max(0,m.coup);                     // corps rigide : il bascule, il ne s'étire pas
+    if(k<.35){const u=1-k/.35;a=.16*u;dx=9*u}
+    else if(k>.75){const u=(k-.75)/.25;a=-.2*u;dx=-17*u}}
   const f=m.boss?.45:1;
-  x.translate(dx+c*13*f,dy);x.rotate(a+c*.17*f);x.scale(sx*(1+c*.14*f),sy*(1-c*.16*f));
+  x.translate(dx+c*13*f,dy);x.rotate(a+c*.2*f);
 }
 // distance à l'écran d'un cycle complet : on avance dans le cycle avec le chemin parcouru, les pieds ne glissent pas
 const FOULEE={rasta:68,punk:69,chev:56,moto:79,mont:104,rat:100};
 const cycle=m=>((-m.x/(FOULEE[m.type]*(m.boss?1:m.t||1))+(m.x0||0))%1+1)%1;
 function corps(m,marche){
-  const dessine=n=>{
-    if(m.type!=='rasta'){const [w,hh,dw,dh,ax,ay,nb]=SPR[m.type][marche?'m':'a'],i=I[n];
-      const pose=marche?Math.floor(cycle(m)*nb):((m.boss?4:3)+Math.floor((1-Math.max(0,m.coup))*nb))%nb;
-      if(i.width)x.drawImage(i,pose*w,0,w,hh,-ax,-ay,dw,dh)}
-    else if(marche){
-      if(I[n].width){x.drawImage(I[n],Math.floor(cycle(m)*20)*200,0,200,303,-52,-155,105,159)}}
-    else img(n,-55,-150,110)};
-  const n=peau(m.type!=='rasta'?m.type+(marche?'_m':'_a'):marche?'marche':'pose');
-  dessine(relief(n));
-  if(m.choc>.45){x.globalAlpha=(m.choc-.45)*1.3;dessine(eclair(n));x.globalAlpha=1}
+  const r=m.type==='rasta',[w,hh,L,H,ax,ay,nb]=r?(marche?[200,303,105,159,52,155,20]:[239,290,110,133.5,55,150,1]):SPR[m.type][marche?'m':'a'],base=r?(marche?'marche':'pose'):m.type+(marche?'_m':'_a'),n=peau(base);
+  if(!I[n].width)return;
+  const pose=marche?Math.floor(cycle(m)*nb):r?0:((m.boss?4:3)+Math.floor((1-Math.max(0,m.coup))*nb))%nb;
+  eclaire(x,n,base,nb,pose,-ax,-ay,L,H,eclairage(m.x,SOL-70*m.t));
+  if(m.choc>.45){const a=x.globalAlpha;x.globalAlpha=a*(m.choc-.45)*1.3;x.drawImage(I[eclair(n)],pose*w,0,w,hh,-ax,-ay,L,H);x.globalAlpha=a}
 }
 function motte(px,py,n,force=1){
   const teinte=['#8a6a3c','#4a3430','#dfefff','#5f6b2c'][monde(niv)];
@@ -847,6 +859,7 @@ function mourir(m){
   motte(m.x,SOL-4,m.boss?18:6);
 }
 function animer(t){
+  for(const o of lumieres)o.t+=t;lumieres=lumieres.filter(o=>o.t<o.vie);
   for(const m of trolls)if(m.choc>0)m.choc=Math.max(0,m.choc-t*4.5);
   for(const o of morts){
     o.age+=t;
@@ -903,6 +916,7 @@ function bouffee(k,n,px,py,l,a=1,rot=0,plat=1){
   x.drawImage(i,n%6*192,Math.floor(n/6)*192,192,192,-l/2,-l/2,l,l);x.restore();
 }
 function exploser(px,py,r,teinte='feu',bois=false){
+  lumieres.push({x:px,y:py,f:Math.min(1.5,.35+r/60),t:0,vie:.3+Math.min(.35,r/220)});
   const echo=r>=30&&souffles.some(o=>!o.petit&&o.t<.35&&r<o.r*1.2&&Math.hypot(o.x-px,o.y-py)<(o.r+r)*1.1);
   if(echo)r*=.6;
   const gros=r>=70,petit=r<30,sol=py>SOL-90,[,clair,vif]=FEUX_TEINTE[teinte],h=()=>Math.random()-.5;
@@ -1168,7 +1182,7 @@ function finEtape(etoiles,bonus,prime){
 }
 function rond(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#2a1a14';x.stroke()}
 function bloc(a,b,l,h,col){x.fillStyle=col;x.fillRect(a,b,l,h);x.lineWidth=3;x.strokeStyle='#2a1a14';x.strokeRect(a,b,l,h)}
-const I={};for(const[n,s]of Object.entries({bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',herse:'img/c313e3457d.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',piege2:'img/d912e5110b.webp',piege3:'img/8b7ba00c7a.webp',trappe0:'img/f05a4a7215.webp',trappe1:'img/802ff8922e.webp',pw_lave:'img/08010ff116.webp',pw_herse:'img/fa0ceafa85.webp',pw_fosse:'img/8065fa6a61.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp', 'lp_plante': 'img/64e61c35a0.webp', 'lp_graine': 'img/c20176867f.webp', 'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp', 'piege': 'img/ee4611fb02.webp', 'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/6c8ab8a507.webp', 'ec_fiche': 'img/eed851a1df.webp', 'mont_m': 'img/01e176cd88.webp', 'mont_a': 'img/77f025f7a9.webp', 'rat_m': 'img/9308c8b948.webp', 'rat_a': 'img/cc1874011e.webp', 'moto_m': 'img/ce66faa487.webp', 'moto_a': 'img/2b1f34f0ec.webp', 'punk_m': 'img/ad8bb9d109.webp', 'punk_a': 'img/eaf7891a29.webp', 'chev_m': 'img/43570194b8.webp', 'chev_a': 'img/1dc5666042.webp', 'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp', 'marche': 'img/4e63b4bb5c.webp', 'pose': 'img/4f44c57fbf.webp', 'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
+const I={};for(const[n,s]of Object.entries({chef0_r:'img/cec8e466a6.webp',chef1_r:'img/92b55d431d.webp',chef2_r:'img/a8151eb738.webp',chef3_r:'img/3b3f9aa10e.webp',chev_a_r:'img/cbb9fa676d.webp',chev_m_r:'img/eededcceca.webp',marche_r:'img/66ac4d789a.webp',mont_a_r:'img/2cde96d54a.webp',mont_m_r:'img/e80e06f050.webp',moto_a_r:'img/5fa3db9891.webp',moto_m_r:'img/a5944b4a6a.webp',pose_r:'img/2c4b27a3b7.webp',punk_a_r:'img/ab905338b1.webp',punk_m_r:'img/8b194c0529.webp',rat_a_r:'img/464fdd7e1b.webp',rat_m_r:'img/6c8796b2ac.webp',bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',herse:'img/c313e3457d.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',piege2:'img/d912e5110b.webp',piege3:'img/8b7ba00c7a.webp',trappe0:'img/f05a4a7215.webp',trappe1:'img/802ff8922e.webp',pw_lave:'img/08010ff116.webp',pw_herse:'img/fa0ceafa85.webp',pw_fosse:'img/8065fa6a61.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp', 'lp_plante': 'img/64e61c35a0.webp', 'lp_graine': 'img/c20176867f.webp', 'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp', 'piege': 'img/ee4611fb02.webp', 'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/6c8ab8a507.webp', 'ec_fiche': 'img/eed851a1df.webp', 'mont_m': 'img/01e176cd88.webp', 'mont_a': 'img/77f025f7a9.webp', 'rat_m': 'img/9308c8b948.webp', 'rat_a': 'img/cc1874011e.webp', 'moto_m': 'img/ce66faa487.webp', 'moto_a': 'img/2b1f34f0ec.webp', 'punk_m': 'img/ad8bb9d109.webp', 'punk_a': 'img/eaf7891a29.webp', 'chev_m': 'img/43570194b8.webp', 'chev_a': 'img/1dc5666042.webp', 'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp', 'marche': 'img/4e63b4bb5c.webp', 'pose': 'img/4f44c57fbf.webp', 'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
 function img(n,a,b,l,g=x){const i=I[n];if(i.width)g.drawImage(i,a,b,l,l*i.height/i.width)}
 // catapulte : le châssis suit la cadence, les cuillères suivent le nombre de boulets (mesures prises dans le dessin)
 const CK=160/685,cx0=a=>60+(a-495)*CK,cy0=a=>374-(740-a)*CK;
@@ -1576,7 +1590,7 @@ const M3=(()=>{
     gl.uniform1i(U.c,0);gl.uniform1i(U.r,1);
     const N=G,f=new Uint16Array(N*N*6);let k=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=y*(N+1)+x;f.set([q,q+1,q+N+1,q+1,q+N+2,q+N+1],k);k+=6}
     tri=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,tri);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,f,gl.STATIC_DRAW);
-    c.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;for(const k in T)delete T[k]});
+    c.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;pq=null;for(const k in T)delete T[k];for(const k in Q)if(Q[k].reste)delete Q[k]});
   }
   const G=56;
   function charge(nom){
@@ -1588,8 +1602,44 @@ const M3=(()=>{
     for(let y=0;y<=G;y++)for(let x=0;x<=G;x++){v[k++]=x/G;v[k++]=y/G;v[k++]=d[(Math.min(h-1,Math.round(y/G*(h-1)))*w+Math.min(w-1,Math.round(x/G*(w-1))))*4]/255}
     e.v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,e.v);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);return T[nom]=e;
   }
+  // trolls et chef : chaque image d'une planche est éclairée une seule fois par monde, puis simplement recopiée.
+  // mode 0 = lumière du monde ; 1 et 2 = lueur d'une explosion à gauche ou à droite, à ajouter par-dessus
+  const FQ=`precision highp float;uniform sampler2D c,r;uniform vec3 Lk,Ck,Ci,So,Lf,Cl;uniform float bril;varying vec2 uv;
+  void main(){vec4 t=texture2D(c,uv);if(t.a<.02)discard;vec3 al=t.rgb/t.a;float y=clamp(uv.y,.006,.994)/3.;
+  vec3 n=vec3(texture2D(r,vec2(uv.x,y)).r,texture2D(r,vec2(uv.x,y+1./3.)).r,0.)*2.-1.;float cr=texture2D(r,vec2(uv.x,y+2./3.)).r;n.xy*=.8;n.z=sqrt(max(.03,1.-dot(n.xy,n.xy)));n=normalize(n);
+  float hi=max(al.r,max(al.g,al.b)),lo=min(al.r,min(al.g,al.b)),sat=(hi-lo)/max(hi,.01),metal=(1.-smoothstep(.10,.26,sat))*smoothstep(.12,.32,hi)*bril;
+  al*=mix(.74,1.,cr);vec3 v=vec3(0.,0.,1.);float d=max(dot(n,Lk)*.86+.14,0.);
+  vec3 col=al*(mix(So,Ci,n.y*.5+.5)*.90+Ck*d)*1.12;col+=Ck*pow(max(dot(n,normalize(Lk+v)),0.),mix(14.,30.,metal))*(.02+.42*metal)*(.35+hi);
+  float re=max(0.,n.x*.5+n.y*.75);col+=Ci*metal*.28*re*re;float bo=pow(1.-n.z,2.4);col+=(Ck*max(0.,n.x)*.6+Ci*max(0.,-n.x)*.45)*bo*(.35+al);
+  float pd=max(dot(n,Lf)*.95+.05,0.);col+=Cl*(pd*pd*(al*1.5+.05)+pow(max(dot(n,normalize(Lf+v)),0.),20.)*metal*.6);
+  col=col/(1.+max(vec3(0.),col-.82)*.55);gl_FragColor=vec4(col*t.a,t.a);}`;
+  let pq=null,V={},coin;const Q={};
+  function planche(cle,base,nb,pose,mode){
+    const w=monde(niv),k=cle+'|'+w+'|'+mode;let e=Q[k];
+    if(!e){
+      const a=I[cle],r=I[base+'_r'];if(!a||!r||!a.width||!r.width)return null;if(gl===null)init();if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<a.width)return null;
+      for(const q in Q)if(+q.split('|')[1]!==w)delete Q[q];                       // un autre monde : on libère la mémoire
+      const z=mode?.5:1,h=document.createElement('canvas');h.width=Math.round(a.width/nb*z)*nb;h.height=Math.round(a.height*z);
+      e=Q[k]={h,g:h.getContext('2d'),fait:new Uint8Array(nb),reste:nb,a,r,z};
+    }
+    if(!e.fait[pose]){
+      if(gl===null)init();if(!gl)return null;
+      if(!pq){const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(q));return q};
+        pq=gl.createProgram();gl.attachShader(pq,sh(gl.VERTEX_SHADER,'attribute vec2 a;uniform vec4 cad;varying vec2 uv;void main(){uv=cad.xy+a*cad.zw;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}'));gl.attachShader(pq,sh(gl.FRAGMENT_SHADER,FQ));gl.bindAttribLocation(pq,0,'a');gl.linkProgram(pq);gl.useProgram(pq);
+        V={};for(const n of ['cad','c','r','Lk','Ck','Ci','So','Lf','Cl','bril'])V[n]=gl.getUniformLocation(pq,n);gl.uniform1i(V.c,0);gl.uniform1i(V.r,1);coin=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,coin);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW)}
+      const tex=(i,u)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,u===0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,i);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+      if(!e.tc){e.tc=tex(e.a,0);e.tr=tex(e.r,1)}
+      const lw=e.h.width/nb,lh=e.h.height;gl.useProgram(pq);gl.viewport(0,S-lh,lw,lh);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,S-lh,lw,lh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform4f(V.cad,pose/nb,0,1/nb,1);const L=LUM3[w],l=Math.hypot(...L[0]),O=[0,0,0];gl.uniform3f(V.Lk,L[0][0]/l,L[0][1]/l,L[0][2]/l);gl.uniform3fv(V.Ck,mode?O:L[1]);gl.uniform3fv(V.Ci,mode?O:L[2]);gl.uniform3fv(V.So,mode?O:L[3]);
+      gl.uniform3f(V.Lf,mode===1?-.80:.80,.18,.57);gl.uniform3fv(V.Cl,mode?[1.15,.55,.18]:O);gl.uniform1f(V.bril,/chev|moto/.test(base)?1:.55);
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,e.tc);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,e.tr);gl.bindBuffer(gl.ARRAY_BUFFER,coin);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.useProgram(pr);
+      e.g.drawImage(c,0,0,lw,lh,pose*lw,0,lw,lh);e.fait[pose]=1;if(!--e.reste){gl.deleteTexture(e.tc);gl.deleteTexture(e.tr);e.tc=e.tr=null}
+    }
+    return e;
+  }
   // rend le gobelin et le pose sur g : (X,Y) = ses pieds, k = échelle
-  return function(g,id,n,X,Y,k,p={},feu){
+  const rendre=function(g,id,n,X,Y,k,p={},feu){
     const nom=id+n,im=I[nom],i=P3[id][n-1];if(!im||!im.width)return;const q={...REPOS,...p},[w,h]=i.t,[fx,fy]=i.pied;
     if(gl===null)init();const e=gl&&charge(nom);
     if(!e){g.save();g.translate(X,Y-q.py*k);g.rotate(-q.roulis);g.scale(k,k);g.transform(1,0,-q.penche*.6,1,0,0);g.drawImage(im,-fx,-fy+q.py,w,h);g.restore();return}
@@ -1604,6 +1654,7 @@ const M3=(()=>{
     gl.drawElements(gl.TRIANGLES,G*G*6,gl.UNSIGNED_SHORT,0);
     const m=2/v*D*k;g.drawImage(c,2,2,v-4,v-4,X-cx*D*k+m,Y-(1-cy)*D*k+m,D*k-2*m,D*k-2*m);
   };
+  rendre.planche=planche;return rendre;
 })();
 // finesse de l'image de combat : plus nette sur les bons écrans, réduite toute seule si le téléphone peine
 let NET=1,lent=0;
