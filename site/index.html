@@ -101,8 +101,8 @@ button:disabled{opacity:.45}
 .titre{color:var(--or);font-size:24px;text-shadow:0 2px 0 #3a2414,0 0 4px #3a2414;text-transform:uppercase}
 /* design system */
 #menu:not(.plein) button.choixarme{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;opacity:.75}
-.choixarme img{width:clamp(54px,17dvh,84px);height:auto;border-radius:50%;filter:saturate(.6)}
-#menu:not(.plein) button.choixarme.prise{opacity:1}.choixarme.prise img{filter:none;box-shadow:0 0 0 4px #ffd34d,0 0 14px 5px #ff9a1e}
+.choixarme i{width:clamp(54px,17dvh,84px);aspect-ratio:1;background:50% 40%/123% auto no-repeat;border-radius:50%;box-shadow:0 0 0 3px #3a2414;filter:saturate(.6)}
+#menu:not(.plein) button.choixarme.prise{opacity:1}.choixarme.prise i{filter:none;box-shadow:0 0 0 4px #ffd34d,0 0 14px 5px #ff9a1e}
 #contenu .armesfiche{margin:2px 0 6px;gap:18px}#contenu .dontarme{margin:6px 0 2px}
 :root{--vert:#2E5C1E;--rouge:#C7451D;--or:#F0A228;--bois:#8E5429;--fer:#38302B;--clair:#ffe9b8}
 #menu:not(.plein) button:not(.etape){border-style:solid;border-width:10px 16px;border-image:url(img/9d33925397.webp) 22 36 fill/10px 16px stretch;background:none;border-radius:0;color:var(--clair);padding:1px 6px;min-height:42px;text-shadow:0 2px 0 var(--fer)}
@@ -1727,7 +1727,7 @@ function choisirArme(id){if(enEtape)return false;S0.arme=id;sauver();return true
 function choixArmes(suite){
   const l=mesArmes();if(l.length<2)return;
   el('p','Choisis ton arme, tu la gardes toute l’étape :',contenu,'dontarme');const r=el('div','',contenu,'rang armesfiche');
-  for(const id of l){const on=id===arme(),b=bouton('',()=>{choisirArme(id);suite()},r,'choixarme'+(on?' prise':'')),i=el('img','',b);i.src=I['r_'+id].src;i.alt='';el('span',ARMES[id].nom,b);b.setAttribute('aria-pressed',on)}
+  for(const id of l){const on=id===arme(),b=bouton('',()=>{choisirArme(id);suite()},r,'choixarme'+(on?' prise':'')),i=el('i','',b);i.style.backgroundImage='url('+I['r_'+id].src+')';el('span',ARMES[id].nom,b);b.setAttribute('aria-pressed',on)}
 }
 const RONCES=1.1;
 // pièges à mâchoires : modelés en 3D (outils/generer_pieges.py), en deux couches, la jambe du troll passe entre les deux
