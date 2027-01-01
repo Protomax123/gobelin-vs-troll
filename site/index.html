@@ -100,6 +100,33 @@ button:disabled{opacity:.45}
 .carte.cendre .etape{text-shadow:0 2px 0 #3a2414,0 0 3px #3a2414}
 .titre{color:var(--or);font-size:24px;text-shadow:0 2px 0 #3a2414,0 0 4px #3a2414;text-transform:uppercase}
 /* design system */
+#menu:not(.plein) button.choixarme{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;opacity:.75}
+.choixarme i{width:clamp(54px,17dvh,84px);aspect-ratio:1;background:50% 40%/123% auto no-repeat;border-radius:50%;box-shadow:0 0 0 3px #3a2414;filter:saturate(.6)}
+#menu:not(.plein) button.choixarme.prise{opacity:1}.choixarme.prise i{filter:none;box-shadow:0 0 0 4px #ffd34d,0 0 14px 5px #ff9a1e}
+#contenu .armesfiche{margin:2px 0 6px;gap:18px}#contenu .dontarme{margin:6px 0 2px}
+#menu.fin .victoire.livre button.verstrophees{position:absolute;left:74.5%;top:72.2%;width:16.5%;height:17.5%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.verstrophees img{height:6.7cqw;width:auto;margin-bottom:-.5cqw;filter:drop-shadow(0 .2cqw .4cqw #3a201699)}.verstrophees span{background:#3a2016;border:.2cqw solid #a4561a;border-radius:3cqw;color:#ffd34d;font-size:1.4cqw;font-weight:bold;padding:.35cqw 1cqw;white-space:nowrap;z-index:1}
+.verstrophees b{position:absolute;right:22%;top:0;width:2.5cqw;height:2.5cqw;line-height:2.5cqw;border-radius:50%;background:#c7451d;color:#fff;font-size:1.8cqw;box-shadow:0 0 0 .2cqw #fff3d8}
+.or.inconnue,.verstrophees .inconnue{filter:brightness(0);opacity:.3}
+.trophees .planche{left:6.9%;width:86.2%;top:48.7%}
+.trophees .etagere{left:8.4%;width:83.2%;top:16.6%;display:flex;justify-content:space-between}
+#menu.fin .victoire.livre button.statue{width:13.6cqw;display:flex;flex-direction:column;align-items:center}
+#menu.fin .victoire.livre button.statue:active img:not(.inconnue){filter:brightness(1.25)}
+.statue img{width:100%;height:auto}.statue span{margin-top:3.1cqw;font:bold 1.5cqw/1.15 Georgia,"Times New Roman",serif;color:#7a3c10;min-height:3.5cqw}
+.trophees .exploits{left:9%;width:82%;top:68.6%;display:flex;justify-content:center;gap:1.4cqw}
+.exploits div{flex:1;background:#3a2016;border:.2cqw solid #a4561a;border-radius:1.4cqw;padding:.7cqw .4cqw .8cqw;color:#fff3d8;font-size:1.45cqw;line-height:1.2}.exploits b{display:block;color:#ffd34d;font-size:2.5cqw;line-height:1.1;white-space:nowrap}
+.trophees .halo{left:5%;width:40%;top:8%;height:80%;background:radial-gradient(closest-side,#fff6c8 0,#ffe08a99 45%,#ffe08a00 100%)}.trophees .halo.eteint{display:none}
+.trophees .grande{left:11.5%;width:27.5%;top:14.5%;height:auto}
+.livre.trophees .texte{left:44%;width:46%;top:25%}.livre.trophees .texte h2{font-size:3.5cqw}#menu.fin .victoire.livre.trophees .texte p{font-size:2.05cqw;margin:.8cqw 0}#menu.fin .victoire.livre.trophees .texte p.lieu{color:#8a4b10;font-style:italic;font-size:1.7cqw}
+#menu.fin .victoire.livre button.revoir{background:#8a5a32;border:.25cqw solid #3a2414;border-radius:1cqw;color:#ffe9b8;font-size:1.8cqw;font-weight:bold;padding:.9cqw 1.8cqw;margin-top:.8cqw}
+.sacre .rayons{left:50%;top:42%;width:92cqw;height:92cqw;margin:-46cqw 0 0 -46cqw;border-radius:50%;background:repeating-conic-gradient(#ffd34d55 0 9deg,#ffd34d00 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 8%,#0000 92%);mask:radial-gradient(closest-side,#000 8%,#0000 92%);animation:rayons 40s linear infinite;pointer-events:none}
+@keyframes rayons{to{transform:rotate(360deg)}}
+.sacre .titre_or{left:27%;width:46%;top:-1%;height:auto;animation:etoile2 .5s .5s cubic-bezier(.3,1.8,.5,1) both}@keyframes etoile2{from{transform:scale(0)}to{transform:none}}
+.sacre .scene_or{left:38.5%;width:23%;top:13.5%;height:auto;filter:drop-shadow(0 0 2.2cqw #ffcf4a);animation:tombe .55s cubic-bezier(.5,0,.9,.6) both}
+@keyframes tombe{0%{transform:translateY(-60cqw)}72%{transform:none}84%{transform:translateY(-2cqw) rotate(-1.5deg)}100%{transform:none}}
+.sacre .eclat{width:2.6cqw;height:2.6cqw;background:#fffbe0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:eclat 2.4s ease-in-out infinite both;pointer-events:none}@keyframes eclat{0%,60%,100%{transform:scale(0) rotate(0)}30%{transform:scale(1) rotate(60deg)}}
+#menu.fin .sacre h2{left:5%;width:90%;top:71.5%;margin:0;color:#ffd34d;font-size:3.4cqw;line-height:1.1;text-shadow:0 .2cqw 0 #2a1a14,0 0 .8cqw #2a1a14}#menu.fin .victoire.sacre p{top:79.6%;color:#ffe9b8;font-size:1.9cqw;text-shadow:0 .15cqw 0 #2a1a14,0 0 .6cqw #2a1a14}#menu.fin .sacre .rang{top:86.5%;flex-wrap:nowrap}#menu.fin .victoire.sacre .rang button{font-size:max(13px,1.9cqw)}
+@media (prefers-reduced-motion:reduce){.sacre *{animation:none!important}.sacre .eclat{display:none}}
 :root{--vert:#2E5C1E;--rouge:#C7451D;--or:#F0A228;--bois:#8E5429;--fer:#38302B;--clair:#ffe9b8}
 #menu:not(.plein) button:not(.etape){border-style:solid;border-width:10px 16px;border-image:url(img/9d33925397.webp) 22 36 fill/10px 16px stretch;background:none;border-radius:0;color:var(--clair);padding:1px 6px;min-height:42px;text-shadow:0 2px 0 var(--fer)}
 #menu:not(.plein) button.combat{border-style:solid;border-width:13px 30px;border-image:url(img/53fd28960a.webp) 30 48 fill/13px 30px stretch;background:none;border-radius:0;color:#fff;font-size:18px;padding:0 6px;min-height:48px}
@@ -414,7 +441,7 @@ function codeOr(s){
   bouton('OUI, 10 000 OR',()=>{S0.or+=10000;sauver();accueil()},g,'vert suite oui');bouton('Non merci',()=>g.remove(),g,'petit non');
 }
 function accueil(){
-  partieTuto=gratis=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
+  partieTuto=gratis=enEtape=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
   const s=el('div','',contenu,'scene'),f=el('img','',s);f.src=ACCUEIL;f.alt='Gobelin contre Troll';
   const zone=(label,x0,y0,l,hh,act,cls)=>{const b=bouton('',act,s,cls||'zone');b.setAttribute('aria-label',label);b.style.cssText='left:'+x0/20+'%;top:'+y0/11.25+'%;width:'+l/20+'%;height:'+hh/11.25+'%';return b};
   zone('Aventure',150,390,395,600,entree);
@@ -460,6 +487,7 @@ function reglages(){
   bouton('Retour à l’accueil',accueil,r);
 }
 function aventure(){
+  enEtape=false;
   if(vu===null||!ouvert(vu))vu=dernierOuvert();
   ouvrir(MONDES[vu].nom,'Or : '+S0.or+'. Touche une étape pour défendre le rempart.');
   menu.className='route';
@@ -495,6 +523,7 @@ function fiche(i){
   vu=monde(i);
   const [nom,vagues,,,chef]=NIVEAUX[i];
   ouvrir(nom,vagues+' vagues à repousser'+(chef?', avec le troll des montagnes à la fin.':'.')+(TERRE[monde(i)]?' Ici, les trolls résistent '+['','au feu','à la glace','au poison','à la foudre','aux piques'][monde(i)]+'.':' Glisse le doigt vers l’arrière, puis lâche pour tirer.'));
+  enEtape=false;choixArmes(()=>fiche(i));
   const r=el('div','',contenu,'rang');bouton('Défendre',()=>nouvelle(i),r,'combat');bouton('Atelier',()=>atelier(()=>fiche(i),'Retour'),r);bouton('Livre des trolls',()=>livre(()=>fiche(i)),r);bouton('Retour à la carte',aventure,r);
 }
 // un gobelin a un seul niveau, de 1 à 6, qui améliore tout à la fois : une valeur par niveau
@@ -607,11 +636,11 @@ function armes(retour){
   entete(s,retour);
   Object.entries(POS_ARMES).forEach(([id,px],i)=>{
     const ok=possedeArme(id),cx=[785,985,1193][i];
-    if(ok)calque(s,'niv','Nv. '+niveauGob(id),px+385,480,140,40);
+    if(ok){calque(s,'niv','Nv. '+niveauGob(id),px+385,480,140,40);calque(s,'ruban mini',arme()===id?'EN MAIN':'EN RÉSERVE',cx-76,1074,152,32)}
     else{calque(s,'voile carre','',px+40,268,464,215);calque(s,'prix',ARMES[id].prix+' or',px+180,440,190,50);calque(s,'voile','',cx-80,945,160,160);calque(s,'ruban mini','À ACHETER',cx-76,1074,152,32)}
     toucher(s,ARMES[id].nom,px,230,544,325,()=>detailArme(id,retour));
     if(ok&&arme()===id)calque(s,'coche','En main',px+385,265,130,42);
-    toucher(s,(ok?'Prendre en main ':'Voir ')+ARMES[id].nom,cx-80,945,160,160,()=>{if(!ok)return detailArme(id,retour);S0.arme=id;sauver();ici()},'zone'+(ok&&arme()===id?' active':''));
+    toucher(s,(ok?'Prendre en main ':'Voir ')+ARMES[id].nom,cx-80,945,160,160,()=>{if(!ok)return detailArme(id,retour);if(id!==arme()&&!choisirArme(id))return bulle('Tu changeras d’arme après cette étape');ici()},'zone'+(ok&&arme()===id?' active':''));
   });
   [['Bazooka',148],['Trébuchet',728],['Bélier',1308]].forEach(([n,px])=>toucher(s,n+', verrouillé',px,590,544,325,()=>bulle(n+' : bientôt disponible')));
 }
@@ -626,8 +655,8 @@ function detailArme(id,retour,choix){
   [['Dégâts',String(degatsDe(id)*25)],['Vitesse d’attaque',delaiDe(id).toFixed(2).replace(/0$/,'').replace('.',',')+' s'],['Nombre de projectiles',String(palier(id,2))]]
     .forEach(([nom,v],k)=>calque(s,'stat',nom+' : '+v,566,[748,796,844][k],370,40));
   pistes(s,A.pistes,['ic_cail','ic_cad','ic_nb'],p,A.couts,ok,choix,ici,FICHE6);
-  achat(s,id,p,A.couts,ok,A.prix,choix,'ACHETER',()=>{S0.acquis.push(id);S0.arme=id},ici,undefined,6);
-  if(ok){const e=toucher(s,'',640,915,330,75,()=>{S0.arme=id;sauver();ici(choix)},'petit',arme()===id?'Arme en main':'Prendre en main');e.disabled=arme()===id}
+  achat(s,id,p,A.couts,ok,A.prix,choix,'ACHETER',()=>{S0.acquis.push(id);choisirArme(id)},ici,undefined,6);
+  if(ok){const e=toucher(s,'',640,915,330,75,()=>{choisirArme(id);ici(choix)},'petit',arme()===id?'Arme en main':enEtape?'Après cette étape':'Prendre en main');e.disabled=arme()===id||enEtape}
   if(id==='catapulte'&&niveauGob(id)<4)calque(s,'coche','Niveau 4 : un tir sur 4 est géant',500,0,540,40).style.top='89.8%';
   toucher(s,'Fermer',1513,262,75,68,()=>armes(retour));
 }
@@ -706,7 +735,7 @@ function chateau(retour,choix){
   calque(s,'effet',n<6?AMELIO[choix][n]:'Ligne complète',1080,1022,760,40);
 }
 function atelier(suite,libelle,enCours){
-  const ici=()=>atelier(suite,libelle,enCours);
+  enEtape=!!enCours;const ici=()=>atelier(suite,libelle,enCours);
   ouvrir('Atelier : '+S0.or+' or',enCours?'Rempart : '+Math.round(vie)+' / '+vieMax():'Tes améliorations sont gardées d’une partie à l’autre.');
   const o=el('div','',contenu,'rang');
   bouton('Mes armes',()=>armes(ici),o);bouton('Mes gobelins',()=>gobelins(ici),o);bouton('Mon château',()=>chateau(ici),o);
@@ -714,16 +743,17 @@ function atelier(suite,libelle,enCours){
   if(enCours){const b=bouton('Réparer +30 (15 or)',()=>{S0.or-=15;vie=Math.min(vieMax(),vie+30);sauver();ici()},r,'equiper');b.disabled=S0.or<15||vie>=vieMax()}
   bouton(libelle,suite,r,/^Vague/.test(libelle)?'combat':'');
 }
-function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tirs=0;partieTuto=i===0&&tuto()<6;lancer()}
+function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tirs=0;partieTuto=i===0&&tuto()<6;enEtape=true;lancer()}
 function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(adouci())d=vague<3?1:2;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=adouci()?2+vague*2:2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
+  vedette=vague===1?quiEntre():null;surScene=null;if(vedette)aTirer=Math.max(4,Math.round(aTirer*ENTREES[vedette][0]));
   menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];balles=[];libres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
   dire('debut',1,2.4);debutLecon();
 }
 const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'},
  // le dresseur : son gobelin enchaîné crache du feu (feu = dégâts par seconde) ; le phacochère : premier choc lancé (choc = multiplicateur) ; Rombo : tire de loin (portee), cycle = secondes entre deux rafales
- dres:{pv:1.6,v:.85,degats:7,or:2.1,faible:'glace',resiste:'feu',feu:3},phaco:{pv:1.7,v:1.05,degats:10,or:2.4,faible:'piques',resiste:'poison',choc:2.5},rombo:{pv:1.5,v:1,degats:8,or:2.4,faible:'foudre',resiste:'piques',portee:215,cycle:1.7}};
+ dres:{pv:1.6,v:.85,degats:7,or:2.1,faible:'glace',resiste:'feu',feu:3},phaco:{pv:1.7,v:1.05,degats:10,or:2.4,faible:'piques',resiste:'poison',choc:2.5},rombo:{pv:1.5,v:1,degats:8,or:2.4,faible:'foudre',resiste:'piques',portee:200,cycle:1.7}};
 // contact : là où l'arme touche le mur ; arret : là où il s'arrête (plus loin pour un tireur)
 const contact=m=>mur()-SPR[m.type].bas[0]-42+(m.boss?0:(m.x0||0)*34),arret=m=>contact(m)+(TYPES[m.type].portee||0)+(TYPES[m.type].portee?(m.x0||0)*40:0);
 // rang dans la profondeur : décalage vers le haut ou le bas de l’écran, pour ne pas se superposer
@@ -737,16 +767,18 @@ const SPR={
  moto:{m:[184,248,122.7,165.3,66.1,163.3,16,8],a:[296,306,197.3,204.0,103.3,201.5,3,3],leve:[65,-191],bas:[-99,-8],foulee:82},
  mont:{m:[286,404,190.7,269.3,102.2,266.6,16,8],a:[408,422,272.0,281.3,145.3,278.9,3,3],leve:[99,-260],bas:[-139,-18],foulee:120},
  rat:{m:[200,224,133.3,149.3,69.5,135.5,16,8],a:[290,278,193.3,185.3,106.8,182.2,3,3],leve:[51,-170],bas:[-104,-58],foulee:104},
- dres:{m:[178,198,118.7,132.0,74.4,124.8,16,8],a:[228,242,152.0,161.3,84.2,159.8,4,4],leve:[35,-157],bas:[-81,-5],foulee:65},
- phaco:{m:[218,246,145.3,164.0,74.6,149.4,16,8],a:[268,292,178.7,194.7,110.4,192.9,3,3],leve:[35,-183],bas:[-108,-64],foulee:118},
- rombo:{m:[174,238,116.0,158.7,65.3,156.3,16,8],a:[222,212,148.0,141.3,77.0,139.7,3,3],leve:[-69,-102],bas:[-72,-80],foulee:71}
+ dres:{m:[224,248,149.3,165.3,93.0,156.0,16,8],a:[284,304,189.3,202.7,105.2,199.8,4,4],leve:[44,-196],bas:[-101,-6],foulee:81},
+ phaco:{m:[264,296,176.0,197.3,89.8,179.9,16,8],a:[322,352,214.7,234.7,133.0,232.4,3,3],leve:[42,-220],bas:[-130,-77],foulee:142},
+ rombo:{m:[222,304,148.0,202.7,83.7,200.3,16,8],a:[284,272,189.3,181.3,98.6,178.9,3,3],leve:[-89,-131],bas:[-92,-102],foulee:91}
 };
-const PETIT=[80,76,53.3,50.7,31.4,45.2,8,8];      // le gobelin du dresseur, une fois libre
+const PETIT=[100,94,66.7,62.7,39.2,56.5,8,8];      // le gobelin du dresseur, une fois libre
+// hauteur de la barre de vie et largeur de l'ombre, pour les trolls plus grands que les autres
+const GABARIT={rombo:[200,104],phaco:[192,126],dres:[178,98]},gabaritTroll=m=>GABARIT[m.type]||[178,88];
 // zone touchable de chaque troll, relevée sur les dessins : des capsules [x1,y1,x2,y2,rayon] autour des pieds, y vers le haut, de la tête aux pieds
 const CORPS={
  rasta:[[0,24,2,122,30]],punk:[[0,24,-3,119,31]],chev:[[0,24,-2,121,31]],moto:[[0,24,-9,127,32]],
  rat:[[-42,38,24,42,27],[-4,60,-11,106,25]],mont:[[0,45,-8,158,52]],
- dres:[[0,24,2,112,31],[-44,16,-56,28,16]],phaco:[[-50,50,36,48,30],[6,79,-4,124,26]],rombo:[[0,26,-4,120,31]]
+ dres:[[0,30,2,140,38],[-55,20,-70,35,20]],phaco:[[-60,60,43,58,36],[7,95,-5,149,31]],rombo:[[0,33,-5,154,39]]
 };
 // distance d'un point à la surface du corps (0 = dedans)
 function ecart(m,px,py){
@@ -816,6 +848,41 @@ function puce(parent,titre,e,cls){
 // chaque troll change avec le monde : surnom et histoire (la route : la fiche d'origine)
 const VARIANTES={"dres":[["Dresseur des braises","Il nourrit son gobelin au charbon. La flamme est plus belle, l’haleine beaucoup moins."],["Dresseur polaire","Ici, le gobelin sert surtout de chauffage. Il dort sous le gilet, et son maître n’a jamais été aussi gentil."],["Dresseur de la jungle","Il a essayé avec un singe, un perroquet et une grenouille. Seul le gobelin n’a pas démissionné."],["Dresseur des galeries","Son gobelin lui sert de lampe. Quand il éternue, toute l’équipe perd ses sourcils."],["Dresseur des plantations","Le gobelin devait garder les champs. Il a craché une seule fois. Il n’y a plus de champ."]],"phaco":[["Phacochère grillé","Il sent le lard fumé à trois kilomètres. Personne n’ose le dire à son cavalier, qui a très faim."],["Phacochère des neiges","Il charge, il glisse, et il n’arrive jamais là où il visait. Heureusement pour lui, ton mur est large."],["Phacochère sacré","Les anciens lui bâtissaient des statues. Lui, il les déterre pour chercher des truffes."],["Phacochère mineur","Il creuse plus vite que vingt pioches. Personne ne sait où, lui non plus."],["Phacochère laboureur","Lâché dans un champ, il retourne tout en une minute. Le château, c’est juste après."]],"rombo":[["Rombo des cratères","Il s’est roulé dans la cendre pour se camoufler. Son bandeau rouge se voit toujours de très loin."],["Rombo givré","Il dit qu’il n’a pas froid. Ses dents qui claquent font plus de bruit que sa mitrailleuse."],["Rombo de la jungle","Enfin chez lui. Il a caché quarante pièges dans la forêt, et il est déjà tombé dans trente-neuf."],["Rombo des tunnels","Il crie son nom pour entendre l’écho. L’écho a fini par lui demander d’arrêter."],["Rombo des hautes herbes","Il rampe dans les cultures depuis trois jours. Tout le monde le voit, personne n’ose lui dire."]],"rasta":[["Rasta des braises","Il allume son joint directement dans la lave. À force, ses dreadlocks sont devenues presque incombustibles."],["Rasta des neiges","Il fait de la luge sur son gourdin et jure que la fumée, ça tient chaud. Personne n’ose vérifier."],["Rasta de Babylone","Il est enfin chez lui et connaît chaque feuille par son prénom. La sieste est devenue son activité principale."],["Rasta des galeries","Il a pris la mine pour une boîte de nuit. Il cherche encore le bar et la piste de danse."],["Rasta jardinier","Il parle aux plantes pour qu’elles poussent. Le pire, c’est qu’il écoute aussi les réponses."]],"punk":[["Punk volcanique","Sa crête fume en permanence. Il pogote au bord des cratères et réclame toujours plus de flammes."],["Punk polaire","Torse nu sous son blouson, par principe. Il a tellement la rage que le froid n’a plus prise sur lui."],["Punk des ruines","Il squatte les vieux temples et les tague. L’eau croupie des marais, c’est son petit-déjeuner."],["Punk de fond","Il joue de la guitare dans les tunnels. Les éboulements, c’est lui. Il appelle ça un solo."],["Punk des champs","Il a planté une pancarte « Ni chef, ni râteau ». Puis il a marché sur le râteau."]],"mont":[["Colosse des gorges","Sa mousse a séché au-dessus de la lave jusqu’à devenir dure comme de la brique. Le feu glisse dessus."],["Colosse des cimes","De retour dans ses montagnes natales. La glace, il la croque. Mais sa mousse flambe toujours aussi bien."],["Gardien des temples","Des lianes lui poussent sur le dos. Il veille sur les ruines et boit la sève vénéneuse comme du sirop."],["Colosse des profondeurs","Les mineurs l’ont pris pour un pilier pendant trente ans. Il n’a pas osé les déranger."],["Grand épouvantail","On l’a planté là pour effrayer les corbeaux. Les corbeaux sont partis. Les paysans aussi."]],"rat":[["Rat des cendres","La monture a perdu ses moustaches au bord d’un cratère. Depuis, elle galope encore plus vite sur la roche brûlante."],["Rat des neiges","La fourrure a doublé d’épaisseur. Le cavalier s’y enfouit jusqu’aux oreilles et pilote au hasard."],["Rat des sous-bois","À force de grignoter des champignons louches, la monture est immunisée. Le cavalier, lui, ne touche à rien."],["Rat des tunnels","Ici, le rat est chez lui. C’est surtout le cavalier qui se cogne la tête à chaque poutre."],["Rat des champs","Le rat a grossi d’un coup depuis la récolte. Il court toujours aussi vite, mais vers le grenier."]],"chev":[["Chevalier de braise","Son armure chauffe comme une marmite. Il évite de la toucher et fait semblant que tout va bien."],["Chevalier givré","Armure gelée, visière coincée. Il avance à l’aveugle, et un peu de givre en plus ne change rien."],["Chevalier moussu","Il a trouvé une épée dans les ruines et se prend pour un roi. La résine sur son armure arrête les poisons."],["Chevalier rouillé","L’humidité de la mine a eu raison de ses genoux. On l’entend grincer bien avant de le voir."],["Chevalier laboureur","Il a prêté son épée pour couper les foins. On la lui a rendue pleine de pissenlits."]],"moto":[["Pilote de cendre","Toujours pas de moto. Il court sur la roche brûlante en faisant « vroum » pendant que ses bottes fondent."],["Pilote des neiges","Il a planté des clous sous ses bottes et se prend pour une motoneige. Le verglas ne lui fait plus rien."],["Pilote de brousse","Tout-terrain entre les racines. Il imite désormais aussi le klaxon, ce que personne n’avait demandé."],["Motocross des rails","Sans moto, il a essayé le wagonnet. Sans freins non plus. Il fait quand même « vroum »."],["Motocross des sillons","Il laboure tout droit en faisant « vroum ». Les paysans le paient pour qu’il continue."]]};
 const COINS=[['Route','#4a82c4'],['Gorges','#d2432a'],['Cimes','#8b4fc4'],['Forêt','#c8901e'],['Mines','#a08a3c'],['Champs','#2f9a8a']];
+// ---- trophées : une statuette en or par monde terminé (outils/generer_trophees.py). Rien à enregistrer : elles se déduisent de l'avancée (S0.fait).
+const STATUETTES=[
+ ['Le Gros Tombé','Il faisait peur à toute la route. Maintenant, il fait joli sur l’étagère.'],
+ ['Seb, roi des braises','Coulé dans l’or fondu des volcans. Il paraît qu’il crache encore un peu quand il fait froid.'],
+ ['Le Chevalier des glaces','Gelé en plein coup d’épée, puis plongé dans l’or. Il attend toujours de frapper.'],
+ ['Le Rasta zen','Il n’a pas remarqué qu’on le changeait en statue. Il trouve juste que la sieste est longue.'],
+ ['Le Bulldozer royal','Tout l’or de la mine y est passé. Le chef le voulait en taille réelle.'],
+ ['Le Roi des feuilles','La dernière pièce de la collection. Il tire encore l’élastique dès que tu as le dos tourné.']];
+const gagnee=k=>S0.fait>=(k+1)*8,nbTrophees=()=>STATUETTES.filter((_,k)=>gagnee(k)).length,milliers=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f');
+const statuette=(k,parent)=>{const i=el('img','',parent,'or'+(gagnee(k)?'':' inconnue'));i.src=I['st'+k].src;i.alt='';return i};
+function trophees(retour,k){
+  ouvrir('','');menu.className='fin';contenu.textContent='';S0.trVus=nbTrophees();sauver();
+  const v=el('div','',contenu,'victoire livre trophees'),f=el('img','',v,'fond');f.src=I.tr_fond.src;f.alt='Mes trophées';
+  const ici=()=>trophees(retour);
+  if(k===undefined){
+    const p=el('img','',v,'planche');p.src=I.tr_planche.src;p.alt='';const o=el('div','',v,'etagere');
+    STATUETTES.forEach(([nom],i)=>{const b=bouton('',()=>trophees(retour,i),o,'statue');statuette(i,b);el('span',gagnee(i)?colle(nom):'???',b);b.setAttribute('aria-label',gagnee(i)?nom:'Statuette pas encore gagnée')});
+    const e=el('div','',v,'exploits'),total=BESTIAIRE.reduce((u,t)=>u+tues(t[0]),0),vus_=BESTIAIRE.filter(t=>connu(t[0],t[2])).length;
+    for(const [n,t] of [[milliers(total),total>1?'trolls battus':'troll battu'],[S0.fait+' / '+NIVEAUX.length,'étapes libérées'],[vus_+' / '+BESTIAIRE.length,'trolls rencontrés'],[nbTrophees()+' / '+STATUETTES.length,'statuettes']]){const q=el('div','',e);el('b',n,q);el('span',t,q)}
+  }else{
+    const ok=gagnee(k),[nom,texte]=STATUETTES[k];el('div','',v,'halo'+(ok?'':' eteint'));statuette(k,v).classList.add('grande');
+    const t=el('div','',v,'texte');el('h2',ok?nom:'???',t);el('p',ok?colle(texte):'Termine la carte « '+MONDES[k].nom+' » pour gagner cette statuette.',t);
+    if(ok){el('p','Gagnée en libérant : '+MONDES[k].nom+'.',t).className='lieu';bouton('Revoir la remise',()=>remise(k,()=>trophees(retour,k)),t,'revoir')}
+  }
+  const r=el('div','',v,'rang');bouton('Fermer',k===undefined?retour:ici,r);
+}
+// la remise : la statuette tombe sur scène dans un rayon de lumière
+function remise(k,suite){
+  ouvrir('','');menu.className='fin';contenu.textContent='';const v=el('div','',contenu,'victoire sacre');el('div','',v,'rayons');
+  const t=el('img','',v,'titre_or');t.src=I.ti_trophee.src;t.alt='Nouveau trophée !';const i=statuette(k,v);i.className='or scene_or';
+  for(let n=0;n<14;n++){const e=el('i','',v,'eclat');e.style.cssText='left:'+(30+Math.random()*40)+'%;top:'+(20+Math.random()*50)+'%;animation-delay:'+(.7+Math.random()*2.2).toFixed(2)+'s'}
+  el('h2',STATUETTES[k][0],v);el('p',nbTrophees()===STATUETTES.length&&!suite?'Collection complète ! Le chef exige une septième statuette. De lui.':colle(STATUETTES[k][1]),v);
+  const r=el('div','',v,'rang');
+  if(suite)bouton('Fermer',suite,r);else{bouton('Continuer',aventure,r,'combat');bouton('Mes trophées',()=>trophees(aventure),r)}
+}
 function livre(retour,choix='rasta',w=dernierOuvert()){
   ouvrir('','');menu.className='fin';contenu.textContent='';
   const v=el('div','',contenu,'victoire livre'),f=el('img','',v,'fond');f.src=I.lv_fond.src;f.alt='Le livre des trolls';
@@ -843,6 +910,9 @@ function livre(retour,choix='rasta',w=dernierOuvert()){
     if(facteur(type,w,T.faible)>1)puce(r,'Point faible',T.faible,'faible');else el('div','Aucun point faible ici',r,'puce aucun');
     for(const e of new Set([T.resiste,TERRE[w]]))if(e)puce(r,'Résiste',e,'dur');
   }
+  // la porte vers l'étagère des trophées
+  const z=bouton('',()=>trophees(()=>livre(retour,type,w)),v,'verstrophees'),der=nbTrophees()-1,zi=el('img','',z,der<0?'inconnue':'');zi.src=I['st'+Math.max(0,der)].src;zi.alt='';
+  el('span','Mes trophées '+nbTrophees()+'/'+STATUETTES.length,z);if(nbTrophees()>(S0.trVus||0))el('b','!',z);
   const r=el('div','',v,'rang');bouton('Fermer',retour,r);
 }
 // pouvoir du château, débloqué au 4e achat du mur ; bouton en haut de l'écran (la herse et la fosse ont été abandonnées)
@@ -1065,17 +1135,17 @@ function motte(px,py,n,force=1){
   for(let k=0;k<n;k++)mottes.push({x:px+(Math.random()-.5)*30,y:py,vx:(Math.random()-.5)*260*force,vy:-(90+Math.random()*250)*force,r:2+Math.random()*4*force,t:.5+Math.random()*.4,c:k%3?teinte:'#2a1a14'});
 }
 // ---- les trois trolls à part : le dresseur et son gobelin, le phacochère qui charge, Rombo qui mitraille
-const RAFALE=6,ELAN=300,BOUCHE=[[-64,-20],[-69,-24],[-72,-29]];let balles=[],libres=[];
+const RAFALE=6,ELAN=300,BOUCHE=[[-80,-25],[-86,-30],[-90,-37]];let balles=[],libres=[];
 function special(m,T,t){
   const libre=!(m.touche>0)&&!(m.pris>0)&&!(m.stop>0);
   if(T.feu){
     // la flamme du petit gobelin : il l'entretient en marchant, il crache pour de bon près du mur ; gelé, elle s'éteint
     const pres=m.x<contact(m)+45,but=m.gel>0||!libre?0:pres?1:.3;m.feug=(m.feug||0)+Math.max(-t*6,Math.min(t*3,but-(m.feug||0)));
-    if(pres&&but){vie-=T.feu*t;subi+=T.feu*t;if(Math.random()<t*16)etins.push({x:m.x-105,y:SOL+rang(m)-24,vx:30+Math.random()*120,vy:-40-Math.random()*130,t:0,vie:.25+Math.random()*.25,c:couleurEtin(),l:1.5+Math.random()*1.4})}
+    if(pres&&but){vie-=T.feu*t;subi+=T.feu*t;if(Math.random()<t*16)etins.push({x:m.x-131,y:SOL+rang(m)-30,vx:30+Math.random()*120,vy:-40-Math.random()*130,t:0,vie:.25+Math.random()*.25,c:couleurEtin(),l:1.5+Math.random()*1.4})}
   }
   if(T.choc&&!m.fonce){
     if(!m.elan&&libre&&m.x<contact(m)+ELAN&&m.x>arret(m)){m.elan=1;if(chef.bt<.8)crier('IL CHARGE !',1.2)}
-    if(m.elan&&libre&&m.x>arret(m)&&Math.random()<t*34)motte(m.x+34,SOL+rang(m)-2,2,.7);
+    if(m.elan&&libre&&m.x>arret(m)&&Math.random()<t*34)motte(m.x+41,SOL+rang(m)-2,2,.7);
   }
   if(T.portee){
     m.recul=Math.max(0,(m.recul||0)-t*11);
@@ -1088,7 +1158,7 @@ function tirer(m,T){
   const [bx,by]=SPR[m.type].bas,px=m.x+bx-4,py=SOL+rang(m)+by,qx=mur()-32+Math.random()*16,qy=SOL-40-Math.random()*70,l=Math.hypot(qx-px,qy-py);
   balles.push({x:px,y:py,vx:(qx-px)/l*950,vy:(qy-py)/l*950,fin:qx,deg:T.degats/RAFALE});m.recul=1;
   impacts.push({x:px+12,y:py,t:.05,r:17});lumieres.push({x:px,y:py,f:.5,t:0,vie:.12});
-  mottes.push({x:m.x-26,y:SOL+rang(m)-84,vx:40+Math.random()*90,vy:-130-Math.random()*90,r:2.1,t:.7,c:'#e8b24a'});      // la douille
+  mottes.push({x:m.x-33,y:SOL+rang(m)-108,vx:40+Math.random()*90,vy:-130-Math.random()*90,r:2.1,t:.7,c:'#e8b24a'});      // la douille
 }
 function majBalles(t){
   for(const b of balles){b.x+=b.vx*t;b.y+=b.vy*t;if(b.x>b.fin)continue;b.mort=1;vie-=b.deg;subi+=b.deg;impacts.push({x:b.fin,y:b.y,t:.03,r:9});
@@ -1099,14 +1169,14 @@ function dessinBalles(){
   x.save();x.lineCap='round';for(const b of balles)for(const [l,c,k] of [[5,'#ff9a2e99',.030],[2.4,'#fff6cf',.022]]){x.strokeStyle=c;x.lineWidth=l;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*k,b.y-b.vy*k);x.stroke()}x.restore();
 }
 function choquer(m){
-  m.elan=0;m.fonce=1;secousse=Math.max(secousse,.16);impacts.push({x:m.x-96,y:SOL+rang(m)-58,t:0,r:36});motte(m.x-70,SOL-4,12,1);
+  m.elan=0;m.fonce=1;secousse=Math.max(secousse,.16);impacts.push({x:m.x-116,y:SOL+rang(m)-70,t:0,r:36});motte(m.x-85,SOL-4,12,1);
 }
 function flammeDresseur(m){
-  const f=m.feug||0,i=I.dres_f;if(f<=.02||!i||!i.width||m.touche>0)return;const q=phase(m),[bx,by]=BOUCHE[q.marche||q.repos?0:q.pose===LEVEE?1:2],T=performance.now()/1000,v=1+.12*Math.sin(T*31+m.p)+.08*Math.sin(T*53),k=(.55+1.15*f)*26/i.width;
-  x.save();x.translate(bx,by);x.rotate(.07*Math.sin(T*23+m.p));x.scale(k*(1+.10*Math.sin(T*41)),k*v*(1-.25*f));x.drawImage(i,-i.width*.92,-i.height*.59);x.restore();lueur(bx-18-14*f,by,20+26*f,'255,140,40',.20+.25*f);
+  const f=m.feug||0,i=I.dres_f;if(f<=.02||!i||!i.width||m.touche>0)return;const q=phase(m),[bx,by]=BOUCHE[q.marche||q.repos?0:q.pose===LEVEE?1:2],T=performance.now()/1000,v=1+.12*Math.sin(T*31+m.p)+.08*Math.sin(T*53),k=(.55+1.15*f)*32/i.width;
+  x.save();x.translate(bx,by);x.rotate(.07*Math.sin(T*23+m.p));x.scale(k*(1+.10*Math.sin(T*41)),k*v*(1-.25*f));x.drawImage(i,-i.width*.92,-i.height*.59);x.restore();lueur(bx-22-17*f,by,25+32*f,'255,140,40',.20+.25*f);
 }
 // le gobelin libéré saute de joie, court au château et rentre par la porte
-function liberer(m){libres.push({x:m.x-46,t:0,s:1,y:rang(m)});textes.push({x:m.x-100,y:SOL-56,v:'LIBRE !',t:1.2})}
+function liberer(m){libres.push({x:m.x-58,t:0,s:1,y:rang(m)});textes.push({x:m.x-112,y:SOL-70,v:'LIBRE !',t:1.2})}
 function majLibres(t){
   for(const q of libres){q.t+=t;if(q.t<.55)continue;const but=mur()+15;if(q.x>but)q.x=Math.max(but,q.x-250*t);else if(porte.o>.6)q.s-=t/.7}
   libres=libres.filter(q=>q.s>0);
@@ -1251,23 +1321,37 @@ function dessinSouffles(){
   for(const o of etins){const u=o.t/o.vie;x.globalAlpha=1-u*u;x.strokeStyle=o.c;x.lineWidth=o.l*(1-u*.6);x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x-o.vx*.035,o.y-o.vy*.035);x.stroke()}
   x.restore();x.globalAlpha=1;
 }
+// l'entrée en scène d'un nouveau troll (demande de Robin) : à l'étape où il arrive, la vague 1 n'est faite que de lui, puis tout le monde se mélange.
+// [part du nombre habituel de trolls, pour que cette vague ne soit pas plus dure qu'une autre ; réplique du chef]
+const ENTREES={punk:[.5,'Lui cheveux pointus ! Moi vouloir pareil !'],rat:[1,'Troll sur un rat ! Et moi alors ? Sur rien !'],chev:[.7,'Lui tout en casseroles ! Taper fort !'],moto:[.8,'Lui faire vroum… sans moto ! Hihi !'],
+ dres:[.7,'Lui avoir un gobelin en laisse ! Libérez petit frère !'],phaco:[.5,'Gros cochon ! Gros cochon qui FONCE !'],rombo:[.5,'Lui tirer de LOIN ! Ça pas du jeu !']};
+let vedette=null,surScene=null;
+const arrivee=type=>BESTIAIRE.find(t=>t[0]===type)[2]-1,RECENTS=['dres','phaco','rombo'],inedit=t=>RECENTS.includes(t)&&!(S0.vus||[]).includes(t);
+// celui de l'étape ; sinon, pour une partie déjà avancée, un des derniers trolls ajoutés que le joueur n'a jamais croisé
+const quiEntre=()=>Object.keys(ENTREES).find(t=>arrivee(t)===niv)||RECENTS.find(t=>arrivee(t)<niv&&inedit(t))||null;
+// le nom du troll en lettres de pierre (outils/generer_annonces.py), au centre de l'écran, à gauche des boutons des gobelins :
+// il tombe comme un rocher, reste un moment, puis s'envole
+const AN=[480,182,344];
+function annonceTroll(){
+  if(!surScene||surScene.t>3.6)return;const i=I['an_'+surScene.type];if(!i||!i.width)return;
+  const t=surScene.t,chute=Math.min(1,t/.24),fin=Math.max(0,(t-3.25)/.35),k=chute<1?1.12-.12*chute:1+.07*Math.exp(-(t-.24)*9)*Math.cos((t-.24)*34)-.25*fin,l=AN[2],h=l*i.height/i.width;
+  x.save();x.globalAlpha=Math.min(1,chute*1.6)*(1-fin);x.translate(AN[0],AN[1]+h/2-46*fin*fin-150*(1-chute*chute));x.rotate((1-chute)*-.14);x.scale(k,k);x.drawImage(i,-l/2,-h/2,l,h);x.restore();
+}
 function creer(){
   const boss=NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1]&&aTirer===1,pv=Math.round(Math.pow(1.23,d-1)+(d-1)*.35)*(boss?7:1);
   const choix=['rasta','rasta'];if(niv>=2)choix.push('punk');if(niv>=3)choix.push('rat');if(niv>=4)choix.push('chev');if(niv>=5)choix.push('moto');if(niv>=6)choix.push('dres');if(niv>=8)choix.push('phaco');if(niv>=10)choix.push('rombo');
-  const neuf=['dres','phaco','rombo'].find(t=>choix.includes(t)&&!(S0.vus||[]).includes(t));
-  const type=boss?'mont':neuf||choix[Math.floor(Math.random()*choix.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
+  const possibles=choix.filter(t=>!inedit(t));                 // un troll jamais vu attend sa vague d'entrée
+  const type=boss?'mont':vedette||possibles[Math.floor(Math.random()*possibles.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
   const pvie=type==='chev'?Math.max(1,Math.round(vies*.75)):vies,bou=type==='chev'?Math.max(1,Math.round(vies*.5)):0;
   if(!(S0.vus||[]).includes(type)){S0.vus=[...(S0.vus||[]),type];sauver()}
-  if(neuf&&type===neuf)crier({dres:'Lui avoir un gobelin en laisse ! Libérez petit frère !',phaco:'Gros cochon ! Gros cochon qui FONCE !',rombo:'Lui tirer de LOIN ! Ça pas du jeu !'}[neuf],3.4);
+  if(vedette&&!surScene){surScene={type,t:0};crier(ENTREES[type][1],3.4)}
   if(boss)dire('boss',3,2.6);
   trolls.push({x:1010+avance(),x0:Math.random(),type,pv:pvie,max:pvie,vu:pvie,bou,boumax:bou,tot:pvie+bou,fant:pvie+bou,boss,t:boss?1.75:1,v:Math.min(150,42+d*5+Math.random()*18)*(boss?.6:1)*T.v,p:Math.random()*6,coup:.6,brule:1});
 }
 
 function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height}}
 function vitesse(){let dx=(vise.a.x-vise.b.x)*5,dy=(vise.a.y-vise.b.y)*5;const d=Math.hypot(dx,dy),k=(d>1100?1100/d:1),f=ARMES[arme()].force;return{vx:dx*k*f,vy:dy*k*f,d}}
-c.onpointerdown=e=>{if(!actif)return;const q0=point(e);if(Math.hypot(q0.x-ROUE[0],q0.y-ROUE[1])<36){pause();return}if(toucheLecon(q0))return;c.setPointerCapture(e.pointerId);const p=q0,j=mesArmes().findIndex((id,k)=>Math.hypot(p.x-CHOIX(k),p.y-505)<36);
-  if(j>=0&&mesArmes().length>1){S0.arme=mesArmes()[j];sauver();return}
-  const u=palier(arme(),0),k=Array.from({length:u},(_,k)=>k).find(k=>Math.hypot(p.x-MUNI_X(k),p.y-508)<28);
+c.onpointerdown=e=>{if(!actif)return;const q0=point(e);if(Math.hypot(q0.x-ROUE[0],q0.y-ROUE[1])<36){pause();return}if(toucheLecon(q0))return;c.setPointerCapture(e.pointerId);const p=q0,u=palier(arme(),0),k=Array.from({length:u},(_,k)=>k).find(k=>Math.hypot(p.x-MUNI_X(k),p.y-508)<28);
   if(u>1&&k!==undefined){(S0.muni=S0.muni||{})[arme()]=k+1;sauver();return}
   const q=POUVOIRS_C.find(q=>debloque(q)&&Math.hypot(p.x-q.px,p.y-PY)<40);if(q){declencher(q);return}
   const i=boutonsDe().findIndex(([px,py],k)=>Math.hypot(p.x-px,p.y-py)<50&&S0.equipe[k]);if(i>=0){invoquer(i);return}vise={a:p,b:p}};
@@ -1353,7 +1437,8 @@ function barreVie(m,px,py,l,hh){
 function maj(t){
   if(recharge>0&&recharge<=t)pretT=.4;pretT=Math.max(0,pretT-t);refus=Math.max(0,refus-t);recharge=Math.max(0,recharge-t);tir=Math.max(0,tir-t);attente-=t;
   arcs.forEach(o=>o.t-=t);arcs=arcs.filter(o=>o.t>0);
-  if(aTirer&&attente<=0){creer();aTirer--;attente=Math.max(.3,2.2-d*.17)}
+  if(aTirer&&attente<=0){const premier=!surScene;creer();aTirer--;attente=Math.max(.3,2.2-d*.17)*(vedette?1.5:1);if(vedette&&premier)attente=3}
+  if(surScene){const avant=surScene.t;surScene.t+=t;if(avant<.24&&surScene.t>=.24)secousse=Math.max(secousse,.14)}
   for(const m of trolls){
     m.p+=t*8;etats(m,t);
     const T=TYPES[m.type];special(m,T,t);
@@ -1446,11 +1531,12 @@ function finEtape(etoiles,bonus,prime){
   el('p',NIVEAUX[niv][0]+', vague '+vague+'. Tu as gagné '+(gain+bonus+prime)+' or, à dépenser à l’atelier.',v,'gain');
   el('p','Bonus étoiles : +'+bonus+' or'+(prime?' · Première victoire : +'+prime+' or':'')+(apres?' · '+apres.ouvre:''),v,'bonus');
   const r=el('div','',v,'rang');if(tuto()===6){bouton('Renforcer mon château',tutoAchat,r,'combat');return}
+  if(fin&&prime){bouton('Ma récompense !',()=>remise(monde(niv)),r,'combat');return}
   bouton('Continuer',aventure,r);bouton('Aller à l’atelier',()=>atelier(aventure,'Retour à la carte'),r);
 }
 function rond(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#2a1a14';x.stroke()}
 function bloc(a,b,l,h,col){x.fillStyle=col;x.fillRect(a,b,l,h);x.lineWidth=3;x.strokeStyle='#2a1a14';x.strokeRect(a,b,l,h)}
-const I={};for(const[n,s]of Object.entries({carte5:'img/86bc01b513.webp',carte6:'img/88aa9a6f3f.webp',fond5:'img/acf9cf2f80.webp',fond6:'img/81623c5102.webp',lv_monde4:'img/ae68a3a4bc.webp',lv_monde5:'img/2e952cd319.webp',base0_4:'img/e1a0f011b0.webp',base0_5:'img/67a5ee0050.webp',base1_4:'img/8f03692464.webp',base1_5:'img/e769a42207.webp',base2_4:'img/de46fb2252.webp',base2_5:'img/d23d4c20e8.webp',base3_4:'img/c430b291be.webp',base3_5:'img/f180039136.webp',base4_4:'img/40e1d81448.webp',base4_5:'img/e605df0136.webp',base5_4:'img/b452d9eeb5.webp',base5_5:'img/595c9aecbe.webp',dres_m:'img/832fedd8cb.webp',dres_m_r:'img/e22e39b4a5.webp',dres_a:'img/e7dfa19d16.webp',dres_a_r:'img/975e4d2017.webp',rombo_m:'img/9d3e392ffb.webp',rombo_m_r:'img/96010bc140.webp',rombo_a:'img/42707f469d.webp',rombo_a_r:'img/b2f7811b95.webp',phaco_m:'img/962f3dd310.webp',phaco_m_r:'img/57e5971f25.webp',phaco_a:'img/eef9cefad3.webp',phaco_a_r:'img/2264970d71.webp',dres_g:'img/4a85368617.webp',dres_g_r:'img/9d22bd5f62.webp',dres_f:'img/902eb00d09.webp',ac_livre:'img/ca62047254.webp',bulldozer1:'img/718cf98c80.webp',bulldozer1_r:'img/133880dcea.webp',bulldozer2:'img/68dcd08fa4.webp',bulldozer2_r:'img/8b85f966d4.webp',bulldozer3:'img/c5e9d978e7.webp',bulldozer3_r:'img/a2396c722f.webp',bulldozer4:'img/e7670f588d.webp',bulldozer4_r:'img/0209ad202e.webp',bulldozer5:'img/5c5ea3329e.webp',bulldozer5_r:'img/301eb2e994.webp',bulldozer6:'img/0d11e42ed5.webp',bulldozer6_r:'img/cce7b0e43d.webp',lp_graine1:'img/6a1da9187a.webp',lp_graine2:'img/922388f3d1.webp',lp_graine3:'img/3c3657d6f1.webp',lp_ronces:'img/3fd1356901.webp',lp_crane:'img/e3a014f266.webp',machoire1:'img/9c7ec2cc49.webp',machoire2:'img/5f6bf8d2f9.webp',machoire3:'img/536c4c8087.webp',machoire4:'img/b5b529de9d.webp',rasta_m:'img/31496197f3.webp',rasta_m_r:'img/1f1afb4bab.webp',rasta_a:'img/3b9342e9a6.webp',rasta_a_r:'img/4f06c4fe7e.webp',punk_m:'img/2f155e0e76.webp',punk_m_r:'img/b7059dcdad.webp',punk_a:'img/a31e17f4e6.webp',punk_a_r:'img/1db08f2b18.webp',chev_m:'img/6b74c6872b.webp',chev_m_r:'img/8b60d508cf.webp',chev_a:'img/a345146e66.webp',chev_a_r:'img/6f8de23486.webp',moto_m:'img/7408f97ba9.webp',moto_m_r:'img/56a9d774fc.webp',moto_a:'img/c985478880.webp',moto_a_r:'img/583c7bc8bb.webp',mont_m:'img/cdbea3d800.webp',mont_m_r:'img/99bbf4aa7b.webp',mont_a:'img/75fad42d2a.webp',mont_a_r:'img/2fd81abd94.webp',rat_m:'img/e5fc77204b.webp',rat_m_r:'img/5cdf80dc4b.webp',rat_a:'img/30955a53b1.webp',rat_a_r:'img/f79bc4440a.webp',chef0_r:'img/cec8e466a6.webp',chef1_r:'img/92b55d431d.webp',chef2_r:'img/a8151eb738.webp',chef3_r:'img/3b3f9aa10e.webp',bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',pw_lave:'img/08010ff116.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp',   'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp',  'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/11b9067ace.webp', 'ec_fiche': 'img/eed851a1df.webp',           'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp',   'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
+const I={};for(const[n,s]of Object.entries({st0:'img/f206626caa.webp',st1:'img/8e8b678cb6.webp',st2:'img/31a348d2dd.webp',st3:'img/7f93a8e92d.webp',st4:'img/63abe98cd6.webp',st5:'img/c57640fdb0.webp',tr_fond:'img/2679fb3a60.webp',tr_planche:'img/2aa2a1526d.webp',ti_trophee:'img/956e502ca0.webp',an_punk:'img/13c88887ab.webp',an_rat:'img/705b019475.webp',an_chev:'img/eac1041f8b.webp',an_moto:'img/9146abb3ec.webp',an_dres:'img/f80c66e8bd.webp',an_phaco:'img/55432b3046.webp',an_rombo:'img/a6726911d6.webp',carte5:'img/86bc01b513.webp',carte6:'img/88aa9a6f3f.webp',fond5:'img/acf9cf2f80.webp',fond6:'img/81623c5102.webp',lv_monde4:'img/ae68a3a4bc.webp',lv_monde5:'img/2e952cd319.webp',base0_4:'img/e1a0f011b0.webp',base0_5:'img/67a5ee0050.webp',base1_4:'img/8f03692464.webp',base1_5:'img/e769a42207.webp',base2_4:'img/de46fb2252.webp',base2_5:'img/d23d4c20e8.webp',base3_4:'img/c430b291be.webp',base3_5:'img/f180039136.webp',base4_4:'img/40e1d81448.webp',base4_5:'img/e605df0136.webp',base5_4:'img/b452d9eeb5.webp',base5_5:'img/595c9aecbe.webp',dres_m:'img/727fb6d626.webp',dres_m_r:'img/8b9283e464.webp',dres_a:'img/dadf214c44.webp',dres_a_r:'img/25a4071bf3.webp',rombo_m:'img/6ce4c4475e.webp',rombo_m_r:'img/3313868f05.webp',rombo_a:'img/a6ce95f1b0.webp',rombo_a_r:'img/4f81b2151a.webp',phaco_m:'img/0033813fe8.webp',phaco_m_r:'img/3a816bba38.webp',phaco_a:'img/b7904ae528.webp',phaco_a_r:'img/622bf11caf.webp',dres_g:'img/34c64ecb6c.webp',dres_g_r:'img/03dc8bb32c.webp',dres_f:'img/b6238b0ce7.webp',ac_livre:'img/ca62047254.webp',bulldozer1:'img/718cf98c80.webp',bulldozer1_r:'img/133880dcea.webp',bulldozer2:'img/68dcd08fa4.webp',bulldozer2_r:'img/8b85f966d4.webp',bulldozer3:'img/c5e9d978e7.webp',bulldozer3_r:'img/a2396c722f.webp',bulldozer4:'img/e7670f588d.webp',bulldozer4_r:'img/0209ad202e.webp',bulldozer5:'img/5c5ea3329e.webp',bulldozer5_r:'img/301eb2e994.webp',bulldozer6:'img/0d11e42ed5.webp',bulldozer6_r:'img/cce7b0e43d.webp',lp_graine1:'img/6a1da9187a.webp',lp_graine2:'img/922388f3d1.webp',lp_graine3:'img/3c3657d6f1.webp',lp_ronces:'img/3fd1356901.webp',lp_crane:'img/e3a014f266.webp',machoire1:'img/9c7ec2cc49.webp',machoire2:'img/5f6bf8d2f9.webp',machoire3:'img/536c4c8087.webp',machoire4:'img/b5b529de9d.webp',rasta_m:'img/31496197f3.webp',rasta_m_r:'img/1f1afb4bab.webp',rasta_a:'img/3b9342e9a6.webp',rasta_a_r:'img/4f06c4fe7e.webp',punk_m:'img/2f155e0e76.webp',punk_m_r:'img/b7059dcdad.webp',punk_a:'img/a31e17f4e6.webp',punk_a_r:'img/1db08f2b18.webp',chev_m:'img/6b74c6872b.webp',chev_m_r:'img/8b60d508cf.webp',chev_a:'img/a345146e66.webp',chev_a_r:'img/6f8de23486.webp',moto_m:'img/7408f97ba9.webp',moto_m_r:'img/56a9d774fc.webp',moto_a:'img/c985478880.webp',moto_a_r:'img/583c7bc8bb.webp',mont_m:'img/cdbea3d800.webp',mont_m_r:'img/99bbf4aa7b.webp',mont_a:'img/75fad42d2a.webp',mont_a_r:'img/2fd81abd94.webp',rat_m:'img/e5fc77204b.webp',rat_m_r:'img/5cdf80dc4b.webp',rat_a:'img/30955a53b1.webp',rat_a_r:'img/f79bc4440a.webp',chef0_r:'img/cec8e466a6.webp',chef1_r:'img/92b55d431d.webp',chef2_r:'img/a8151eb738.webp',chef3_r:'img/3b3f9aa10e.webp',bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',pw_lave:'img/08010ff116.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp',   'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp',  'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/11b9067ace.webp', 'ec_fiche': 'img/eed851a1df.webp',           'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp',   'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
 function img(n,a,b,l,g=x){const i=I[n];if(i&&i.width)g.drawImage(i,a,b,l,l*i.height/i.width)}
 // catapulte : le châssis suit la cadence, les cuillères suivent le nombre de boulets (mesures prises dans le dessin)
 const CK=160/685,cx0=a=>60+(a-495)*CK,cy0=a=>374-(740-a)*CK;
@@ -1716,13 +1802,14 @@ function barils(){
   for(const q of graines){ombre(q.x,SOL+3,30*Math.max(.35,1-(SOL-q.y)/420),.3);dessinGraine(x,q.x,q.y,46,(q.x-300)/150)}
   if(I.fusee.width)for(const r of fusees){x.save();x.translate(r.x,r.y);x.rotate(Math.atan2(r.vy,r.vx));x.drawImage(I.fusee,-90,-17,100,34);x.restore()}
 }
-const mesArmes=()=>Object.keys(ARMES).filter(possedeArme),CHOIX=k=>52+k*78;
-function choixArmes(){
+const mesArmes=()=>Object.keys(ARMES).filter(possedeArme);
+// l'arme se choisit avant l'étape et on la garde jusqu'au bout (demande de Robin) : enEtape bloque le changement entre deux vagues
+let enEtape=false;
+function choisirArme(id){if(enEtape)return false;S0.arme=id;sauver();return true}
+function choixArmes(suite){
   const l=mesArmes();if(l.length<2)return;
-  l.forEach((id,k)=>{
-    const on=id===arme();x.globalAlpha=on?1:.65;img('r_'+id,CHOIX(k)-34,471,68);x.globalAlpha=1;
-    if(on){x.lineWidth=5;x.strokeStyle='#ffd34d';x.beginPath();x.arc(CHOIX(k),505,35,0,7);x.stroke()}
-  });
+  el('p','Choisis ton arme, tu la gardes toute l’étape :',contenu,'dontarme');const r=el('div','',contenu,'rang armesfiche');
+  for(const id of l){const on=id===arme(),b=bouton('',()=>{choisirArme(id);suite()},r,'choixarme'+(on?' prise':'')),i=el('i','',b);i.style.backgroundImage='url('+I['r_'+id].src+')';el('span',ARMES[id].nom,b);b.setAttribute('aria-pressed',on)}
 }
 const RONCES=1.1;
 // pièges à mâchoires : modelés en 3D (outils/generer_pieges.py), en deux couches, la jambe du troll passe entre les deux
@@ -2253,11 +2340,11 @@ function dessin(){
   for(const m of [...trolls,0,1,2].sort((u,v)=>(u.type?rang(u):PIEGE_Y[u]+1)-(v.type?rang(v):PIEGE_Y[v]+1))){
     if(!m.type){piege(m,1);continue}
     const marche=m.x>arret(m)&&!(m.pris>0),k=m.t,X=m.x+(m.dec||0);
-    ombre(X+(m.boss?0:4),SOL+1+rang(m),m.boss?200:88*k);
+    ombre(X+(m.boss?0:4),SOL+1+rang(m),m.boss?200:gabaritTroll(m)[1]*k);
     x.save();x.translate(X,SOL+rang(m));if(!m.boss)x.scale(k,k);x.save();posture(m);corps(m);if(m.type==='dres')flammeDresseur(m);x.restore();balayage(m);x.restore();
     if(marche&&Math.abs(Math.cos(cycle(m)*Math.PI*2))<.15&&Math.random()<.25)motte(X+20,SOL+rang(m)-2,m.boss?4:1,.3);
     if(m.boss){barreVie(m,300,62,360,30);ecrit('Troll des montagnes',480,83,15,'#fff','#17100c')}
-    else barreVie(m,X-32,SOL+rang(m)-178*k,64,14);
+    else barreVie(m,X-32,SOL+rang(m)-gabaritTroll(m)[0]*k,64,14);
   }
   for(const m of meteores)meteore(m);
   dessinLibres();if(bulldozer)engin(bulldozer);gobelins3D();piquets(1);
@@ -2279,7 +2366,7 @@ function dessin(){
   x.fillStyle='#fff';x.fillText('Rempart '+Math.round(vie),140,45);
   if(I.ds_vague.width)x.drawImage(I.ds_vague,392,14,176,48);x.fillStyle='#ffe9b8';x.fillText('Vague '+vague+' / '+NIVEAUX[niv][1],480,46);
   roue();x.textAlign='center';x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
-  boutons();boutonsChateau();munitions();choixArmes();x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
+  boutons();boutonsChateau();munitions();annonceTroll();x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
   if(I.ds_rempart.width)x.drawImage(I.ds_rempart,786,14,162,48);x.fillStyle='#ffd34d';x.fillText(S0.or+' or',865,46);
   dessinLecon();
 }
