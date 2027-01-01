@@ -100,6 +100,10 @@ button:disabled{opacity:.45}
 .carte.cendre .etape{text-shadow:0 2px 0 #3a2414,0 0 3px #3a2414}
 .titre{color:var(--or);font-size:24px;text-shadow:0 2px 0 #3a2414,0 0 4px #3a2414;text-transform:uppercase}
 /* design system */
+#menu:not(.plein) button.choixarme{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;opacity:.75}
+.choixarme img{width:clamp(54px,17dvh,84px);height:auto;border-radius:50%;filter:saturate(.6)}
+#menu:not(.plein) button.choixarme.prise{opacity:1}.choixarme.prise img{filter:none;box-shadow:0 0 0 4px #ffd34d,0 0 14px 5px #ff9a1e}
+#contenu .armesfiche{margin:2px 0 6px;gap:18px}#contenu .dontarme{margin:6px 0 2px}
 :root{--vert:#2E5C1E;--rouge:#C7451D;--or:#F0A228;--bois:#8E5429;--fer:#38302B;--clair:#ffe9b8}
 #menu:not(.plein) button:not(.etape){border-style:solid;border-width:10px 16px;border-image:url(img/9d33925397.webp) 22 36 fill/10px 16px stretch;background:none;border-radius:0;color:var(--clair);padding:1px 6px;min-height:42px;text-shadow:0 2px 0 var(--fer)}
 #menu:not(.plein) button.combat{border-style:solid;border-width:13px 30px;border-image:url(img/53fd28960a.webp) 30 48 fill/13px 30px stretch;background:none;border-radius:0;color:#fff;font-size:18px;padding:0 6px;min-height:48px}
@@ -414,7 +418,7 @@ function codeOr(s){
   bouton('OUI, 10 000 OR',()=>{S0.or+=10000;sauver();accueil()},g,'vert suite oui');bouton('Non merci',()=>g.remove(),g,'petit non');
 }
 function accueil(){
-  partieTuto=gratis=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
+  partieTuto=gratis=enEtape=false;  ouvrir('','');menu.className='plein';contenu.textContent='';
   const s=el('div','',contenu,'scene'),f=el('img','',s);f.src=ACCUEIL;f.alt='Gobelin contre Troll';
   const zone=(label,x0,y0,l,hh,act,cls)=>{const b=bouton('',act,s,cls||'zone');b.setAttribute('aria-label',label);b.style.cssText='left:'+x0/20+'%;top:'+y0/11.25+'%;width:'+l/20+'%;height:'+hh/11.25+'%';return b};
   zone('Aventure',150,390,395,600,entree);
@@ -460,6 +464,7 @@ function reglages(){
   bouton('Retour à l’accueil',accueil,r);
 }
 function aventure(){
+  enEtape=false;
   if(vu===null||!ouvert(vu))vu=dernierOuvert();
   ouvrir(MONDES[vu].nom,'Or : '+S0.or+'. Touche une étape pour défendre le rempart.');
   menu.className='route';
@@ -495,6 +500,7 @@ function fiche(i){
   vu=monde(i);
   const [nom,vagues,,,chef]=NIVEAUX[i];
   ouvrir(nom,vagues+' vagues à repousser'+(chef?', avec le troll des montagnes à la fin.':'.')+(TERRE[monde(i)]?' Ici, les trolls résistent '+['','au feu','à la glace','au poison','à la foudre','aux piques'][monde(i)]+'.':' Glisse le doigt vers l’arrière, puis lâche pour tirer.'));
+  enEtape=false;choixArmes(()=>fiche(i));
   const r=el('div','',contenu,'rang');bouton('Défendre',()=>nouvelle(i),r,'combat');bouton('Atelier',()=>atelier(()=>fiche(i),'Retour'),r);bouton('Livre des trolls',()=>livre(()=>fiche(i)),r);bouton('Retour à la carte',aventure,r);
 }
 // un gobelin a un seul niveau, de 1 à 6, qui améliore tout à la fois : une valeur par niveau
@@ -607,11 +613,11 @@ function armes(retour){
   entete(s,retour);
   Object.entries(POS_ARMES).forEach(([id,px],i)=>{
     const ok=possedeArme(id),cx=[785,985,1193][i];
-    if(ok)calque(s,'niv','Nv. '+niveauGob(id),px+385,480,140,40);
+    if(ok){calque(s,'niv','Nv. '+niveauGob(id),px+385,480,140,40);calque(s,'ruban mini',arme()===id?'EN MAIN':'EN RÉSERVE',cx-76,1074,152,32)}
     else{calque(s,'voile carre','',px+40,268,464,215);calque(s,'prix',ARMES[id].prix+' or',px+180,440,190,50);calque(s,'voile','',cx-80,945,160,160);calque(s,'ruban mini','À ACHETER',cx-76,1074,152,32)}
     toucher(s,ARMES[id].nom,px,230,544,325,()=>detailArme(id,retour));
     if(ok&&arme()===id)calque(s,'coche','En main',px+385,265,130,42);
-    toucher(s,(ok?'Prendre en main ':'Voir ')+ARMES[id].nom,cx-80,945,160,160,()=>{if(!ok)return detailArme(id,retour);S0.arme=id;sauver();ici()},'zone'+(ok&&arme()===id?' active':''));
+    toucher(s,(ok?'Prendre en main ':'Voir ')+ARMES[id].nom,cx-80,945,160,160,()=>{if(!ok)return detailArme(id,retour);if(id!==arme()&&!choisirArme(id))return bulle('Tu changeras d’arme après cette étape');ici()},'zone'+(ok&&arme()===id?' active':''));
   });
   [['Bazooka',148],['Trébuchet',728],['Bélier',1308]].forEach(([n,px])=>toucher(s,n+', verrouillé',px,590,544,325,()=>bulle(n+' : bientôt disponible')));
 }
@@ -626,8 +632,8 @@ function detailArme(id,retour,choix){
   [['Dégâts',String(degatsDe(id)*25)],['Vitesse d’attaque',delaiDe(id).toFixed(2).replace(/0$/,'').replace('.',',')+' s'],['Nombre de projectiles',String(palier(id,2))]]
     .forEach(([nom,v],k)=>calque(s,'stat',nom+' : '+v,566,[748,796,844][k],370,40));
   pistes(s,A.pistes,['ic_cail','ic_cad','ic_nb'],p,A.couts,ok,choix,ici,FICHE6);
-  achat(s,id,p,A.couts,ok,A.prix,choix,'ACHETER',()=>{S0.acquis.push(id);S0.arme=id},ici,undefined,6);
-  if(ok){const e=toucher(s,'',640,915,330,75,()=>{S0.arme=id;sauver();ici(choix)},'petit',arme()===id?'Arme en main':'Prendre en main');e.disabled=arme()===id}
+  achat(s,id,p,A.couts,ok,A.prix,choix,'ACHETER',()=>{S0.acquis.push(id);choisirArme(id)},ici,undefined,6);
+  if(ok){const e=toucher(s,'',640,915,330,75,()=>{choisirArme(id);ici(choix)},'petit',arme()===id?'Arme en main':enEtape?'Après cette étape':'Prendre en main');e.disabled=arme()===id||enEtape}
   if(id==='catapulte'&&niveauGob(id)<4)calque(s,'coche','Niveau 4 : un tir sur 4 est géant',500,0,540,40).style.top='89.8%';
   toucher(s,'Fermer',1513,262,75,68,()=>armes(retour));
 }
@@ -706,7 +712,7 @@ function chateau(retour,choix){
   calque(s,'effet',n<6?AMELIO[choix][n]:'Ligne complète',1080,1022,760,40);
 }
 function atelier(suite,libelle,enCours){
-  const ici=()=>atelier(suite,libelle,enCours);
+  enEtape=!!enCours;const ici=()=>atelier(suite,libelle,enCours);
   ouvrir('Atelier : '+S0.or+' or',enCours?'Rempart : '+Math.round(vie)+' / '+vieMax():'Tes améliorations sont gardées d’une partie à l’autre.');
   const o=el('div','',contenu,'rang');
   bouton('Mes armes',()=>armes(ici),o);bouton('Mes gobelins',()=>gobelins(ici),o);bouton('Mon château',()=>chateau(ici),o);
@@ -714,7 +720,7 @@ function atelier(suite,libelle,enCours){
   if(enCours){const b=bouton('Réparer +30 (15 or)',()=>{S0.or-=15;vie=Math.min(vieMax(),vie+30);sauver();ici()},r,'equiper');b.disabled=S0.or<15||vie>=vieMax()}
   bouton(libelle,suite,r,/^Vague/.test(libelle)?'combat':'');
 }
-function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tirs=0;partieTuto=i===0&&tuto()<6;lancer()}
+function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tirs=0;partieTuto=i===0&&tuto()<6;enEtape=true;lancer()}
 function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(adouci())d=vague<3?1:2;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=adouci()?2+vague*2:2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
@@ -1265,9 +1271,7 @@ function creer(){
 
 function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*540/r.height}}
 function vitesse(){let dx=(vise.a.x-vise.b.x)*5,dy=(vise.a.y-vise.b.y)*5;const d=Math.hypot(dx,dy),k=(d>1100?1100/d:1),f=ARMES[arme()].force;return{vx:dx*k*f,vy:dy*k*f,d}}
-c.onpointerdown=e=>{if(!actif)return;const q0=point(e);if(Math.hypot(q0.x-ROUE[0],q0.y-ROUE[1])<36){pause();return}if(toucheLecon(q0))return;c.setPointerCapture(e.pointerId);const p=q0,j=mesArmes().findIndex((id,k)=>Math.hypot(p.x-CHOIX(k),p.y-505)<36);
-  if(j>=0&&mesArmes().length>1){S0.arme=mesArmes()[j];sauver();return}
-  const u=palier(arme(),0),k=Array.from({length:u},(_,k)=>k).find(k=>Math.hypot(p.x-MUNI_X(k),p.y-508)<28);
+c.onpointerdown=e=>{if(!actif)return;const q0=point(e);if(Math.hypot(q0.x-ROUE[0],q0.y-ROUE[1])<36){pause();return}if(toucheLecon(q0))return;c.setPointerCapture(e.pointerId);const p=q0,u=palier(arme(),0),k=Array.from({length:u},(_,k)=>k).find(k=>Math.hypot(p.x-MUNI_X(k),p.y-508)<28);
   if(u>1&&k!==undefined){(S0.muni=S0.muni||{})[arme()]=k+1;sauver();return}
   const q=POUVOIRS_C.find(q=>debloque(q)&&Math.hypot(p.x-q.px,p.y-PY)<40);if(q){declencher(q);return}
   const i=boutonsDe().findIndex(([px,py],k)=>Math.hypot(p.x-px,p.y-py)<50&&S0.equipe[k]);if(i>=0){invoquer(i);return}vise={a:p,b:p}};
@@ -1716,13 +1720,14 @@ function barils(){
   for(const q of graines){ombre(q.x,SOL+3,30*Math.max(.35,1-(SOL-q.y)/420),.3);dessinGraine(x,q.x,q.y,46,(q.x-300)/150)}
   if(I.fusee.width)for(const r of fusees){x.save();x.translate(r.x,r.y);x.rotate(Math.atan2(r.vy,r.vx));x.drawImage(I.fusee,-90,-17,100,34);x.restore()}
 }
-const mesArmes=()=>Object.keys(ARMES).filter(possedeArme),CHOIX=k=>52+k*78;
-function choixArmes(){
+const mesArmes=()=>Object.keys(ARMES).filter(possedeArme);
+// l'arme se choisit avant l'étape et on la garde jusqu'au bout (demande de Robin) : enEtape bloque le changement entre deux vagues
+let enEtape=false;
+function choisirArme(id){if(enEtape)return false;S0.arme=id;sauver();return true}
+function choixArmes(suite){
   const l=mesArmes();if(l.length<2)return;
-  l.forEach((id,k)=>{
-    const on=id===arme();x.globalAlpha=on?1:.65;img('r_'+id,CHOIX(k)-34,471,68);x.globalAlpha=1;
-    if(on){x.lineWidth=5;x.strokeStyle='#ffd34d';x.beginPath();x.arc(CHOIX(k),505,35,0,7);x.stroke()}
-  });
+  el('p','Choisis ton arme, tu la gardes toute l’étape :',contenu,'dontarme');const r=el('div','',contenu,'rang armesfiche');
+  for(const id of l){const on=id===arme(),b=bouton('',()=>{choisirArme(id);suite()},r,'choixarme'+(on?' prise':'')),i=el('img','',b);i.src=I['r_'+id].src;i.alt='';el('span',ARMES[id].nom,b);b.setAttribute('aria-pressed',on)}
 }
 const RONCES=1.1;
 // pièges à mâchoires : modelés en 3D (outils/generer_pieges.py), en deux couches, la jambe du troll passe entre les deux
@@ -2279,7 +2284,7 @@ function dessin(){
   x.fillStyle='#fff';x.fillText('Rempart '+Math.round(vie),140,45);
   if(I.ds_vague.width)x.drawImage(I.ds_vague,392,14,176,48);x.fillStyle='#ffe9b8';x.fillText('Vague '+vague+' / '+NIVEAUX[niv][1],480,46);
   roue();x.textAlign='center';x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
-  boutons();boutonsChateau();munitions();choixArmes();x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
+  boutons();boutonsChateau();munitions();x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
   if(I.ds_rempart.width)x.drawImage(I.ds_rempart,786,14,162,48);x.fillStyle='#ffd34d';x.fillText(S0.or+' or',865,46);
   dessinLecon();
 }
