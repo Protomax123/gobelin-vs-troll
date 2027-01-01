@@ -2,7 +2,7 @@
 """Effets du Lance-Pierre, dans ressources/lance_pierre/ :
 graine1..3.webp (graines en 3D, 12 images d'un tour complet), ronces.webp (5 temps de pousse, derrière / devant, puis la terre),
 crane.webp (le crâne dessiné de la v1, crane_dessin.png, changé en fumée toxique : 16 images, il gonfle, hurle et se dissipe).
-Usage : python3 outils/generer_lance_pierre.py [graines] [ronces] [crane]"""
+Usage : python3 outils/generer_lance_pierre.py [graines] [ronces] [racine] [crane]"""
 import sys, cv2, numpy as np
 from PIL import Image
 import generer_piques as G
@@ -126,6 +126,32 @@ def ronces():
         if i == 4: f.paste(a[1], (5 * W * P, 0)); f.paste(a[3], (5 * W * P, H * P))
     f.save(D / 'ronces.webp', quality=88, method=6); print('ronces', f.size, flush=True)
 
+# ---------- racines rampantes (niveau 6) : un tronçon qui se répète sans raccord, et la pointe qui avance ----------
+LR, HR, OYR = 150, 48, 34
+def tige(sc, pts, r0, mat, tours, pointe=0):
+    """tige d'épaisseur constante le long de l'écran ; épines au même endroit à chaque répétition"""
+    pts = np.asarray(pts, float); m = len(pts); n = 10; d = np.gradient(pts, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; e = G.base(d[0])[1]; V, N, S, T, I = [], [], [], [], []
+    for k in range(m):
+        e = e - d[k] * (e @ d[k]); e /= np.linalg.norm(e); f = np.cross(d[k], e); r = r0 * (1 + .13 * np.sin(k * 2 * np.pi * 5 / tours)) * (1 - pointe * .93 * (k / (m - 1)) ** 1.8) + .2
+        for i in range(n): a = i * 2 * np.pi / n; q = np.cos(a) * e + np.sin(a) * f; V.append(pts[k] + q * r); N.append(q); S.append(k * 2.); T.append(a)
+        j = k % tours
+        if j % 7 == 3 and k < m - 3:
+            a = (j * 2.4) % 2.6 - 1.3; up = np.array([0, 1., 0]) * np.cos(a) + D2 * -np.sin(a) * .9; q = up - d[k] * (up @ d[k]); q /= np.linalg.norm(q); G.tour(sc, pts[k] + q * r * .6, q + d[k] * .4, [(0, r * .66, 16), (r * 1.1 + 1.6, r * .3, 16), (r * 1.6 + 3.6, .05, 16)], 0, 6, bouts=(0, 0))
+    for k in range(m - 1):
+        for i in range(n): j = (i + 1) % n; a, b, c, g = k * n + i, k * n + j, k * n + n + j, k * n + n + i; I += [(a, b, c), (a, c, g)]
+    sc.ajoute(np.array(V), np.array(N), np.array(S), np.array(T), I, mat, 0)
+def racine():
+    G.UNIS.update({15: ('2c4714', '86b53c'), 16: ('7a5a30', 'f0dca0'), 18: ('3a2412', '9a6c38')}); P = G.P; f = Image.new('RGBA', (LR * P, HR * P * 2)); w = 2 * np.pi / LR
+    brins = [(5.2, 18, lambda a: 4 + 3.2 * np.sin(w * a * 2 + .4), lambda a: 7 * np.sin(w * a * 2 + 1.7)), (3.6, 15, lambda a: 6 + 5.5 * np.sin(w * a * 3 + 2.2), lambda a: 9 * np.sin(w * a * 3 + .5) - 3), (2.5, 15, lambda a: 4 + 5 * np.sin(w * a * 4 + 4.), lambda a: -11 * np.sin(w * a * 2 + .2))]
+    for i in (0, 1):
+        G.rng = np.random.default_rng(8); sc = G.Scene(); pas = 2.5; n = int(LR / pas)
+        for r0, mat, y, b in brins:
+            A = np.arange(-75 - LR, 75 + LR + 1e-6, pas) if not i else np.arange(-75 - LR, 52 - 9 * (5.2 - r0), pas)
+            lever = (lambda a: 0) if not i else (lambda a: 15 * np.clip((a + 5) / 55, 0, 1) ** 2)
+            tige(sc, [pos(a, max(r0 * .55, y(a)) + lever(a), b(a)) for a in A], r0, mat, n, i)
+        a = G.rendu(sc, LR, HR, 75, OYR); f.paste(a[0], (0, i * HR * P))
+    f.save(D / 'racine.webp', quality=88, method=6); print('racine', f.size, flush=True)
+
 # ---------- le crâne d'origine, changé en fumée ----------
 def fumee(h, w, ech, graine):
     r = np.random.default_rng(graine); o = np.zeros((h, w), np.float32); a = 1.; s = 0
@@ -157,4 +183,4 @@ def crane():
     f.save(D / 'crane.webp', quality=84, method=6); print('crane', f.size, flush=True)
 
 if __name__ == '__main__':
-    for q in sys.argv[1:] or ('graines', 'ronces', 'crane'): {'graines': graines, 'ronces': ronces, 'crane': crane}[q]()
+    for q in sys.argv[1:] or ('graines', 'ronces', 'racine', 'crane'): {'graines': graines, 'ronces': ronces, 'racine': racine, 'crane': crane}[q]()
