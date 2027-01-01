@@ -42,8 +42,8 @@ html=re.sub(r'<meta name="claude:search"[^>]*>\n?','',html)
 assert html.count('</head>')==1;html=html.replace('</head>',tetes)
 assert html.count('<body>')==1;html=html.replace('<body>','<body>\n<div id="tourne"><img src="icones/icone-192.png" alt="">Tourne ton téléphone !</div>')
 # en pause tant que le téléphone est droit
-o="if(actif&&!figer(t))maj(t*allure);";assert html.count(o)==1
-html=html.replace(o,"if(actif&&!DROIT.matches&&!figer(t))maj(t*allure);")
+o="if(actif&&!avancerPreparation()&&!figer(t))maj(t*allure);";assert html.count(o)==1
+html=html.replace(o,"if(actif&&!avancerPreparation()&&!DROIT.matches&&!figer(t))maj(t*allure);")
 o="function boucle(n){";html=html.replace(o,"const DROIT=matchMedia('(orientation:portrait) and (pointer:coarse)');\n"+o)
 # installer : bouton sur l'accueil tant que le jeu tourne dans le navigateur, et plein écran sur Android
 installe="""<style>
