@@ -4,6 +4,9 @@ import os,sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 import re,base64,hashlib,io,os,shutil,json
 src=open('jeu/gobelins-contre-trolls.html',encoding='utf-8').read()
+# code de la version, affiché dans les réglages : même code en test et en production = même jeu
+assert src.count("CODE='local'")==1
+src=src.replace("CODE='local'","CODE='"+hashlib.sha1(src.encode()).hexdigest()[:5]+"'")
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img');os.makedirs(D+'/icones')
 vus={}
 def sortir(m):
@@ -101,4 +104,5 @@ self.addEventListener('fetch',e=>{
   else e.respondWith(caches.match(r).then(x=>x||fetch(r)));
 });
 '''%(version,json.dumps(fichiers)))
+print('Version',re.search(r"VERSION='([^']+)'",src).group(1),'code',re.search(r"CODE='([^']+)'",src).group(1))
 print(len(vus),'images',os.path.getsize(D+'/index.html')//1024,'Ko page, version',version)

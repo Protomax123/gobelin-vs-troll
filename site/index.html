@@ -127,6 +127,7 @@ button:disabled{opacity:.45}
 .sacre .eclat{width:2.6cqw;height:2.6cqw;background:#fffbe0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:eclat 2.4s ease-in-out infinite both;pointer-events:none}@keyframes eclat{0%,60%,100%{transform:scale(0) rotate(0)}30%{transform:scale(1) rotate(60deg)}}
 #menu.fin .sacre h2{left:5%;width:90%;top:71.5%;margin:0;color:#ffd34d;font-size:3.4cqw;line-height:1.1;text-shadow:0 .2cqw 0 #2a1a14,0 0 .8cqw #2a1a14}#menu.fin .victoire.sacre p{top:79.6%;color:#ffe9b8;font-size:1.9cqw;text-shadow:0 .15cqw 0 #2a1a14,0 0 .6cqw #2a1a14}#menu.fin .sacre .rang{top:86.5%;flex-wrap:nowrap}#menu.fin .victoire.sacre .rang button{font-size:max(13px,1.9cqw)}
 @media (prefers-reduced-motion:reduce){.sacre *{animation:none!important}.sacre .eclat{display:none}}
+#menu #contenu p.numero{margin:8px 0 0;font-size:12px;font-weight:normal;opacity:.8}
 :root{--vert:#2E5C1E;--rouge:#C7451D;--or:#F0A228;--bois:#8E5429;--fer:#38302B;--clair:#ffe9b8}
 #menu:not(.plein) button:not(.etape){border-style:solid;border-width:10px 16px;border-image:url(img/9d33925397.webp) 22 36 fill/10px 16px stretch;background:none;border-radius:0;color:var(--clair);padding:1px 6px;min-height:42px;text-shadow:0 2px 0 var(--fer)}
 #menu:not(.plein) button.combat{border-style:solid;border-width:13px 30px;border-image:url(img/53fd28960a.webp) 30 48 fill/13px 30px stretch;background:none;border-radius:0;color:#fff;font-size:18px;padding:0 6px;min-height:48px}
@@ -469,6 +470,7 @@ function pause(){
   // abandon en deux touchers, pour ne pas perdre la manche par erreur
   el('p','Si tu abandonnes, tu gardes ton or, mais l’étape est à refaire.',contenu);
   const q=el('div','',contenu,'rang'),b=bouton('Abandonner la manche',()=>{if(b.dataset.sur){tu=null;sauver();accueil()}else{b.dataset.sur=1;b.textContent='Toucher encore : retour à l’accueil'}},q);
+  numeroVersion();
 }
 function roue(){
   const [px,py]=ROUE;x.save();x.translate(px,py);x.lineJoin='round';
@@ -478,13 +480,16 @@ function roue(){
   x.lineWidth=4;x.strokeStyle='#2a1a14';x.stroke();x.fillStyle='#ffe9b8';x.fill();disque(5,'#2a1a14');
   x.restore();
 }
+// numéro affiché dans les réglages : à augmenter à chaque mise en production (outils/verifier_version.py le contrôle) ; CODE est rempli par construire.py
+const VERSION='9',VERSION_DATE='1er janvier 2027',CODE='bca71';
+function numeroVersion(){el('p','Version '+VERSION+(/^deploy-preview|^test--/.test(location.hostname)?' (site de TEST)':'')+' · '+VERSION_DATE+' · code '+CODE,contenu).className='numero'}
 function reglages(){
   ouvrir('Réglages','Vitesse du jeu');
   choixVitesse(reglages);
   el('p','Le reset remet à zéro l’or, les achats et la carte.',contenu);
   const r=el('div','',contenu,'rang'),z=bouton('Reset : tout effacer',()=>{if(z.dataset.sur){S0={or:0,fait:0,acquis:[],cadeau:1,paliers:{},equipe:[],six:1,arme:'catapulte'};sauver();accueil()}else{z.dataset.sur=1;z.textContent='Toucher encore pour effacer'}},r);
   bouton('Revoir le tutoriel',()=>{tutoLibre=true;nouvelle(0)},r);
-  bouton('Retour à l’accueil',accueil,r);
+  bouton('Retour à l’accueil',accueil,r);numeroVersion();
 }
 function aventure(){
   enEtape=false;
