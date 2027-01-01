@@ -4,7 +4,8 @@ ressources/menus/ec_gob.webp : le menu, cartes et bac vides (le jeu y pose les m
 ressources/menus/ec_fiche.webp : le panneau de la fiche seul, détouré, à poser sur le menu assombri."""
 import numpy as np, cv2
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
+POLICE = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 D = Path(__file__).resolve().parent.parent / 'ressources' / 'menus'
 g = np.array(Image.open(D / 'ec_gob_dessin.png').convert('RGB')).astype(np.float32); src = g.copy()
 CX, CY, CW, CH = 112, 178, 326, 272                         # carte de Seb, avec une marge
@@ -62,6 +63,13 @@ rond = cv2.GaussianBlur(mm, (0, 0), 1.6); mm[20:] = 1; mm[:16, :] *= 1; mm[:, 0]
 g[746:900, 484:1116] = g[746:900, 484:1116] * (1 - mm) + L * mm
 # trait horizontal d'une ancienne retouche, au-dessus du bac
 fl = cv2.GaussianBlur(g, (0, 0), sigmaX=.5, sigmaY=3); q = np.clip(1 - np.abs(np.arange(900) - 752) / 7, 0, 1)[:, None, None]; g[:, 350:1250] = (g * (1 - q) + fl * q)[:, 350:1250]
+# ---- carte du Sapeur (encore enchaînée) -> carte vide du Bulldozer, sur le modèle de celle de Looping
+x4, y4 = pos[4]; x6, y6 = x4 - 700, y4 - 2; carte = g[y4:y4 + CH, x4:x4 + CW].copy()
+c0, c1, l0, l1 = 92, 236, 226, 258                          # texte de la plaque : effacé ligne par ligne, puis réécrit
+ga, dr = carte[l0:l1, c0 - 8:c0].mean(1), carte[l0:l1, c1:c1 + 8].mean(1); u = np.linspace(0, 1, c1 - c0)[None, :, None]; carte[l0:l1, c0:c1] = ga[:, None] * (1 - u) + dr[:, None] * u + rng.normal(size=(l1 - l0, c1 - c0, 1)) * 1.2
+t = Image.new('L', (CW * 4, CH * 4)); ImageDraw.Draw(t).text((164 * 4, 243 * 4), 'Bulldozer', font=ImageFont.truetype(POLICE, 26 * 4), fill=255, anchor='mm'); t = np.array(t.resize((CW, CH), Image.LANCZOS)).astype(np.float32)[..., None] / 255
+carte = carte * (1 - t) + np.array([52, 32, 22], np.float32) * t
+g[y6:y6 + CH, x6:x6 + CW] = g[y6:y6 + CH, x6:x6 + CW] * (1 - fm) + carte * fm
 Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).save(D / 'ec_gob.webp', quality=88, method=6)
 
 # ---- panneau de la fiche
