@@ -139,8 +139,8 @@ button:disabled{opacity:.45}
 #menu.fin .victoire button{min-width:20cqw;font-size:max(14px,2.3cqw)}
 .victoire.livre{width:min(99vw,calc((100dvh - 8px)*1.979));aspect-ratio:1932/976}
 #menu.fin .victoire.livre button{position:static;border:0;border-image:none;border-radius:0;box-shadow:none;background:transparent center/100% 100% no-repeat;min-width:0;min-height:0;padding:0;margin:0;text-shadow:none}
-.livre .onglets{left:22.72%;width:54.55%;top:15.06%;display:flex;justify-content:space-between}
-#menu.fin .victoire.livre button.vignette{width:8.07cqw;height:8.07cqw;padding:.55cqw;display:flex;justify-content:center}
+.livre .onglets{left:12.2%;width:75.6%;top:15.06%;display:flex;justify-content:space-between}
+#menu.fin .victoire.livre button.vignette{width:7.75cqw;height:7.75cqw;padding:.55cqw;display:flex;justify-content:center}
 #menu.fin .victoire.livre button.choisie{filter:drop-shadow(0 0 .9cqw #ff9a1e)}
 .vignette canvas{height:100%;max-width:100%;object-fit:contain}
 .inconnu canvas{filter:brightness(0);opacity:.45}
@@ -227,7 +227,7 @@ const POS_PEINT=[null,[[9.0,69.05],[19.85,45.58],[30.51,65.87],[41.5,35.71],[53.
 const ouvert=k=>S0.fait>=k*8,dernierOuvert=()=>Math.min(MONDES.length-1,Math.floor(S0.fait/8));
 let vu=null;  // monde affiché sur la carte
 // la peau bleue des trolls change de couleur selon le monde, calculé au premier combat
-const PEAUX=['rasta','punk','chev','rat','moto'].flatMap(n=>[n+'_m',n+'_a']);
+const PEAUX=['rasta','punk','chev','rat','moto','dres','phaco','rombo'].flatMap(n=>[n+'_m',n+'_a']);
 function teindre(w){
   const [teinte,force]=MONDES[w].peau;
   const k6=n=>(n+teinte/60)%6,canal=(n,haut,sat)=>haut-haut*sat*Math.max(0,Math.min(k6(n),4-k6(n),1));
@@ -711,11 +711,14 @@ function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tir
 function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(adouci())d=vague<3?1:2;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=adouci()?2+vague*2:2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
-  menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
+  menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];balles=[];libres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
   dire('debut',1,2.4);debutLecon();
 }
-const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'}};
-const arret=m=>mur()-SPR[m.type].bas[0]-42+(m.boss?0:(m.x0||0)*34);
+const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'},
+ // le dresseur : son gobelin enchaîné crache du feu (feu = dégâts par seconde) ; le phacochère : premier choc lancé (choc = multiplicateur) ; Rombo : tire de loin (portee), cycle = secondes entre deux rafales
+ dres:{pv:1.6,v:.85,degats:7,or:2.1,faible:'glace',resiste:'feu',feu:3},phaco:{pv:1.7,v:1.05,degats:10,or:2.4,faible:'piques',resiste:'poison',choc:2.5},rombo:{pv:1.5,v:1,degats:8,or:2.4,faible:'foudre',resiste:'piques',portee:215,cycle:1.7}};
+// contact : là où l'arme touche le mur ; arret : là où il s'arrête (plus loin pour un tireur)
+const contact=m=>mur()-SPR[m.type].bas[0]-42+(m.boss?0:(m.x0||0)*34),arret=m=>contact(m)+(TYPES[m.type].portee||0)+(TYPES[m.type].portee?(m.x0||0)*40:0);
 // rang dans la profondeur : décalage vers le haut ou le bas de l’écran, pour ne pas se superposer
 const rang=m=>m.ry!==undefined?m.ry:m.boss?0:((m.x0||0)*7.3%1-.5)*20;
 // planches des trolls (outils/generer_trolls.py) : m = marche, a = arme levée, frappe, touché
@@ -726,12 +729,17 @@ const SPR={
  chev:{m:[198,256,132.0,170.7,66.8,169.1,16,8],a:[290,300,193.3,200.0,104.7,198.0,3,3],leve:[67,-195],bas:[-101,-85],foulee:74},
  moto:{m:[184,248,122.7,165.3,66.1,163.3,16,8],a:[296,306,197.3,204.0,103.3,201.5,3,3],leve:[65,-191],bas:[-99,-8],foulee:82},
  mont:{m:[286,404,190.7,269.3,102.2,266.6,16,8],a:[408,422,272.0,281.3,145.3,278.9,3,3],leve:[99,-260],bas:[-139,-18],foulee:120},
- rat:{m:[200,224,133.3,149.3,69.5,135.5,16,8],a:[290,278,193.3,185.3,106.8,182.2,3,3],leve:[51,-170],bas:[-104,-58],foulee:104}
+ rat:{m:[200,224,133.3,149.3,69.5,135.5,16,8],a:[290,278,193.3,185.3,106.8,182.2,3,3],leve:[51,-170],bas:[-104,-58],foulee:104},
+ dres:{m:[178,198,118.7,132.0,74.4,124.8,16,8],a:[228,242,152.0,161.3,84.2,159.8,4,4],leve:[35,-157],bas:[-81,-5],foulee:65},
+ phaco:{m:[218,246,145.3,164.0,74.6,149.4,16,8],a:[268,292,178.7,194.7,110.4,192.9,3,3],leve:[35,-183],bas:[-108,-64],foulee:118},
+ rombo:{m:[174,238,116.0,158.7,65.3,156.3,16,8],a:[222,212,148.0,141.3,77.0,139.7,3,3],leve:[-69,-102],bas:[-72,-80],foulee:71}
 };
+const PETIT=[80,76,53.3,50.7,31.4,45.2,8,8];      // le gobelin du dresseur, une fois libre
 // zone touchable de chaque troll, relevée sur les dessins : des capsules [x1,y1,x2,y2,rayon] autour des pieds, y vers le haut, de la tête aux pieds
 const CORPS={
  rasta:[[0,24,2,122,30]],punk:[[0,24,-3,119,31]],chev:[[0,24,-2,121,31]],moto:[[0,24,-9,127,32]],
- rat:[[-42,38,24,42,27],[-4,60,-11,106,25]],mont:[[0,45,-8,158,52]]
+ rat:[[-42,38,24,42,27],[-4,60,-11,106,25]],mont:[[0,45,-8,158,52]],
+ dres:[[0,24,2,112,31],[-44,16,-56,28,16]],phaco:[[-50,50,36,48,30],[6,79,-4,124,26]],rombo:[[0,26,-4,120,31]]
 };
 // distance d'un point à la surface du corps (0 = dedans)
 function ecart(m,px,py){
@@ -777,7 +785,10 @@ const BESTIAIRE=[
  ['mont','Troll des montagnes',3,'Le chef, énorme. Né dans le froid, il rit de la glace. La mousse qui le couvre brûle très bien.'],
  ['rat','Chevaucheur de rat',4,'Très rapide. La fourrure de sa monture le protège du gel, mais le rat avale tout ce qui traîne, poison compris.'],
  ['chev','Troll chevalier',5,'Lent, mais blindé des pieds à la tête. Les piques glissent sur son armure, qui conduit très bien la foudre.'],
- ['moto','Troll motocross sans moto',6,'Il court en faisant « vroum ». Ses bottes en caoutchouc l’isolent de la foudre, le verglas le met au tapis.']
+ ['moto','Troll motocross sans moto',6,'Il court en faisant « vroum ». Ses bottes en caoutchouc l’isolent de la foudre, le verglas le met au tapis.'],
+ ['dres','Dresseur de gobelin',7,'Son gobelin en laisse crache du feu, sauf si tu le gèles. Bats le maître, et le petit file se cacher dans ton château !'],
+ ['phaco','Chevaucheur de phacochère',9,'Il baisse la tête et il fonce : le premier choc fait très mal. Sa bête digère tout, même le poison, mais pas les piques.'],
+ ['rombo','Troll Rombo',11,'Il s’arrête loin du mur et vide son chargeur. Il recoud ses blessures tout seul, mais avec toute cette ferraille, gare à la foudre.']
 ];
 // un troll entre dans le livre dès qu'il apparaît (ou si l'étape où il arrive est déjà gagnée)
 const connu=(type,etape)=>(S0.vus||[]).includes(type)||S0.fait>=(type==='rasta'?1:etape);
@@ -796,7 +807,7 @@ function puce(parent,titre,e,cls){
   const i=el('img','',v);i.src=I[LV_ICONE[e]||ICONE_ELEM[e]].src;i.alt='';el('b',NOM_ELEM[e],v);
 }
 // chaque troll change avec le monde : surnom et histoire (la route : la fiche d'origine)
-const VARIANTES={"rasta":[["Rasta des braises","Il allume son joint directement dans la lave. À force, ses dreadlocks sont devenues presque incombustibles."],["Rasta des neiges","Il fait de la luge sur son gourdin et jure que la fumée, ça tient chaud. Personne n’ose vérifier."],["Rasta de Babylone","Il est enfin chez lui et connaît chaque feuille par son prénom. La sieste est devenue son activité principale."]],"punk":[["Punk volcanique","Sa crête fume en permanence. Il pogote au bord des cratères et réclame toujours plus de flammes."],["Punk polaire","Torse nu sous son blouson, par principe. Il a tellement la rage que le froid n’a plus prise sur lui."],["Punk des ruines","Il squatte les vieux temples et les tague. L’eau croupie des marais, c’est son petit-déjeuner."]],"mont":[["Colosse des gorges","Sa mousse a séché au-dessus de la lave jusqu’à devenir dure comme de la brique. Le feu glisse dessus."],["Colosse des cimes","De retour dans ses montagnes natales. La glace, il la croque. Mais sa mousse flambe toujours aussi bien."],["Gardien des temples","Des lianes lui poussent sur le dos. Il veille sur les ruines et boit la sève vénéneuse comme du sirop."]],"rat":[["Rat des cendres","La monture a perdu ses moustaches au bord d’un cratère. Depuis, elle galope encore plus vite sur la roche brûlante."],["Rat des neiges","La fourrure a doublé d’épaisseur. Le cavalier s’y enfouit jusqu’aux oreilles et pilote au hasard."],["Rat des sous-bois","À force de grignoter des champignons louches, la monture est immunisée. Le cavalier, lui, ne touche à rien."]],"chev":[["Chevalier de braise","Son armure chauffe comme une marmite. Il évite de la toucher et fait semblant que tout va bien."],["Chevalier givré","Armure gelée, visière coincée. Il avance à l’aveugle, et un peu de givre en plus ne change rien."],["Chevalier moussu","Il a trouvé une épée dans les ruines et se prend pour un roi. La résine sur son armure arrête les poisons."]],"moto":[["Pilote de cendre","Toujours pas de moto. Il court sur la roche brûlante en faisant « vroum » pendant que ses bottes fondent."],["Pilote des neiges","Il a planté des clous sous ses bottes et se prend pour une motoneige. Le verglas ne lui fait plus rien."],["Pilote de brousse","Tout-terrain entre les racines. Il imite désormais aussi le klaxon, ce que personne n’avait demandé."]]};
+const VARIANTES={"dres": [["Dresseur des braises", "Il nourrit son gobelin au charbon. La flamme est plus belle, l’haleine beaucoup moins."], ["Dresseur polaire", "Ici, le gobelin sert surtout de chauffage. Il dort sous le gilet, et son maître n’a jamais été aussi gentil."], ["Dresseur de la jungle", "Il a essayé avec un singe, un perroquet et une grenouille. Seul le gobelin n’a pas démissionné."]], "phaco": [["Phacochère grillé", "Il sent le lard fumé à trois kilomètres. Personne n’ose le dire à son cavalier, qui a très faim."], ["Phacochère des neiges", "Il charge, il glisse, et il n’arrive jamais là où il visait. Heureusement pour lui, ton mur est large."], ["Phacochère sacré", "Les anciens lui bâtissaient des statues. Lui, il les déterre pour chercher des truffes."]], "rombo": [["Rombo des cratères", "Il s’est roulé dans la cendre pour se camoufler. Son bandeau rouge se voit toujours de très loin."], ["Rombo givré", "Il dit qu’il n’a pas froid. Ses dents qui claquent font plus de bruit que sa mitrailleuse."], ["Rombo de la jungle", "Enfin chez lui. Il a caché quarante pièges dans la forêt, et il est déjà tombé dans trente-neuf."]],"rasta":[["Rasta des braises","Il allume son joint directement dans la lave. À force, ses dreadlocks sont devenues presque incombustibles."],["Rasta des neiges","Il fait de la luge sur son gourdin et jure que la fumée, ça tient chaud. Personne n’ose vérifier."],["Rasta de Babylone","Il est enfin chez lui et connaît chaque feuille par son prénom. La sieste est devenue son activité principale."]],"punk":[["Punk volcanique","Sa crête fume en permanence. Il pogote au bord des cratères et réclame toujours plus de flammes."],["Punk polaire","Torse nu sous son blouson, par principe. Il a tellement la rage que le froid n’a plus prise sur lui."],["Punk des ruines","Il squatte les vieux temples et les tague. L’eau croupie des marais, c’est son petit-déjeuner."]],"mont":[["Colosse des gorges","Sa mousse a séché au-dessus de la lave jusqu’à devenir dure comme de la brique. Le feu glisse dessus."],["Colosse des cimes","De retour dans ses montagnes natales. La glace, il la croque. Mais sa mousse flambe toujours aussi bien."],["Gardien des temples","Des lianes lui poussent sur le dos. Il veille sur les ruines et boit la sève vénéneuse comme du sirop."]],"rat":[["Rat des cendres","La monture a perdu ses moustaches au bord d’un cratère. Depuis, elle galope encore plus vite sur la roche brûlante."],["Rat des neiges","La fourrure a doublé d’épaisseur. Le cavalier s’y enfouit jusqu’aux oreilles et pilote au hasard."],["Rat des sous-bois","À force de grignoter des champignons louches, la monture est immunisée. Le cavalier, lui, ne touche à rien."]],"chev":[["Chevalier de braise","Son armure chauffe comme une marmite. Il évite de la toucher et fait semblant que tout va bien."],["Chevalier givré","Armure gelée, visière coincée. Il avance à l’aveugle, et un peu de givre en plus ne change rien."],["Chevalier moussu","Il a trouvé une épée dans les ruines et se prend pour un roi. La résine sur son armure arrête les poisons."]],"moto":[["Pilote de cendre","Toujours pas de moto. Il court sur la roche brûlante en faisant « vroum » pendant que ses bottes fondent."],["Pilote des neiges","Il a planté des clous sous ses bottes et se prend pour une motoneige. Le verglas ne lui fait plus rien."],["Pilote de brousse","Tout-terrain entre les racines. Il imite désormais aussi le klaxon, ce que personne n’avait demandé."]]};
 const COINS=[['Route','#4a82c4'],['Gorges','#d2432a'],['Cimes','#8b4fc4'],['Forêt','#c8901e']];
 function livre(retour,choix='rasta',w=dernierOuvert()){
   ouvrir('','');menu.className='fin';contenu.textContent='';
@@ -818,7 +829,7 @@ function livre(retour,choix='rasta',w=dernierOuvert()){
   const g=el('div','',v,'image'+(su?'':' inconnu'));g.appendChild(portraitTroll(type,w));
   if(su){const k=el('div','',v,'chasse');el('b',tues(choix,w)+(tues(choix,w)>1?' tués ici':' tué ici'),k);el('span',tues(choix)+' au total',k)}
   const t=el('div','',v,'texte');el('h2',su?nom:'???',t);
-  el('p',su?texte:'Pas encore rencontré. Il apparaît à l’étape '+etape+' de la première route.',t);
+  el('p',su?texte:'Pas encore rencontré. Il apparaît à l’étape '+((etape-1)%8+1)+' de la carte « '+MONDES[monde(etape-1)].nom+' ».',t);
   if(su){
     const r=el('div','',t,'puces');
     // les résistances du lieu s'ajoutent à celles du troll et peuvent annuler son point faible
@@ -831,7 +842,7 @@ function livre(retour,choix='rasta',w=dernierOuvert()){
 const POUVOIRS_C=[{id:'lave',ligne:0,recharge:45,px:565}],PY=136;
 const neufChateau=()=>({lave:{cd:0,t:0}});
 let cp=neufChateau();
-const debloque=p=>fort(p.ligne)>=4,barbele=m=>fort(1)>=5&&m.x<arret(m)+110;
+const debloque=p=>fort(p.ligne)>=4,barbele=m=>fort(1)>=5&&m.x<contact(m)+110;
 const dureeLave=()=>fort(0)>=6?5:3;
 function declencher(p){
   const g=cp[p.id];if(g.cd>0)return;g.cd=p.recharge;dire(p.id,1,1.8);
@@ -993,6 +1004,7 @@ function phase(m){
   const u=1-Math.max(0,Math.min(1,m.coup));
   if(m.pris>0){const f=Math.min(1,m.pris*2.5),s=Math.sin(m.pris*4.2);return{repos:1,a:(.05+.10*Math.max(0,s)+.018*Math.sin(m.pris*34)*(s>0))*f}}   // pris au piège : il tire en arrière, par à-coups
   if(m.x>arret(m)+.5)return{marche:1};
+  if(TYPES[m.type].portee){const r=m.recul||0;return m.balles>0||r>0?{pose:ABATTU,a:.035*r,dx:3.5*r}:{pose:LEVEE,a:.02*Math.sin(m.p*.35)}}
   if(u<.27){const e=Math.exp(-u*16);return{pose:ABATTU,a:-.10*e*Math.cos(u*46)+.10*doux(dans(u,.17,.27)),dx:-7*e,bloque:u<.1}}   // le coup rebondit sur la pierre
   if(u<.42)return{repos:1,a:.10*(1-doux(dans(u,.27,.42)))*-1+.05*doux(dans(u,.34,.42))};
   if(u<.9){const k=doux(dans(u,.42,.56)),r=doux(dans(u,.62,.88));return{pose:LEVEE,a:-.10*(1-k)+.17*r+(u>.7?Math.sin(u*150)*.008:0),dx:6*r,bloque:u>.7}}
@@ -1013,7 +1025,7 @@ function encaisseTroll(m,t){
   m.xa=m.x;
 }
 function corps(m,mort){
-  const q=mort?{pose:TOUCHE}:m.touche>0?{pose:TOUCHE}:phase(m),marche=q.marche||q.repos,[,,L,H,ax,ay,nb,col]=SPR[m.type][marche?'m':'a'],base=m.type+(marche?'_m':'_a'),n=peau(base);
+  const q=mort?{pose:m.type==='dres'?3:TOUCHE}:m.touche>0?{pose:TOUCHE}:phase(m),marche=q.marche||q.repos,[,,L,H,ax,ay,nb,col]=SPR[m.type][marche?'m':'a'],base=m.type+(marche?'_m':'_a'),n=peau(base);
   if(!I[n].width)return;
   const pose=q.marche?Math.floor(cycle(m)*nb):q.repos?10:q.pose;
   eclaire(x,n,base,nb,pose,-ax,-ay,L,H,eclairage(m.x,SOL-70*m.t),col);
@@ -1022,7 +1034,7 @@ function corps(m,mort){
 // la trace de l'arme qui s'abat, et l'étoile à l'endroit où elle touche le rempart
 let impacts=[];
 function balayage(m){
-  const u=1-m.coup;if(u>.13||m.touche>0||m.x>arret(m)+.5)return;
+  const u=1-m.coup;if(TYPES[m.type].portee||u>.13||m.touche>0||m.x>arret(m)+.5)return;
   const [lx,ly]=SPR[m.type].leve,[bx,by]=SPR[m.type].bas,a=1-u/.13,cx_=(lx+bx)/2-Math.abs(ly)*.62,cy_=Math.min(ly,by)-Math.abs(ly)*.12;
   const P=(k,r)=>{const i=1-k,X=i*i*lx+2*i*k*cx_+k*k*bx,Y=i*i*ly+2*i*k*cy_+k*k*by;return[X*r,(Y+70)*r-70]},d=.25+.6*(1-a);
   x.save();x.globalAlpha=a*.75;x.beginPath();
@@ -1045,7 +1057,62 @@ function motte(px,py,n,force=1){
   const teinte=['#8a6a3c','#4a3430','#dfefff','#5f6b2c'][monde(niv)];
   for(let k=0;k<n;k++)mottes.push({x:px+(Math.random()-.5)*30,y:py,vx:(Math.random()-.5)*260*force,vy:-(90+Math.random()*250)*force,r:2+Math.random()*4*force,t:.5+Math.random()*.4,c:k%3?teinte:'#2a1a14'});
 }
+// ---- les trois trolls à part : le dresseur et son gobelin, le phacochère qui charge, Rombo qui mitraille
+const RAFALE=6,ELAN=300,BOUCHE=[[-64,-20],[-69,-24],[-72,-29]];let balles=[],libres=[];
+function special(m,T,t){
+  const libre=!(m.touche>0)&&!(m.pris>0)&&!(m.stop>0);
+  if(T.feu){
+    // la flamme du petit gobelin : il l'entretient en marchant, il crache pour de bon près du mur ; gelé, elle s'éteint
+    const pres=m.x<contact(m)+45,but=m.gel>0||!libre?0:pres?1:.3;m.feug=(m.feug||0)+Math.max(-t*6,Math.min(t*3,but-(m.feug||0)));
+    if(pres&&but){vie-=T.feu*t;subi+=T.feu*t;if(Math.random()<t*16)etins.push({x:m.x-105,y:SOL+rang(m)-24,vx:30+Math.random()*120,vy:-40-Math.random()*130,t:0,vie:.25+Math.random()*.25,c:couleurEtin(),l:1.5+Math.random()*1.4})}
+  }
+  if(T.choc&&!m.fonce){
+    if(!m.elan&&libre&&m.x<contact(m)+ELAN&&m.x>arret(m)){m.elan=1;if(chef.bt<.8)crier('IL CHARGE !',1.2)}
+    if(m.elan&&libre&&m.x>arret(m)&&Math.random()<t*34)motte(m.x+34,SOL+rang(m)-2,2,.7);
+  }
+  if(T.portee){
+    m.recul=Math.max(0,(m.recul||0)-t*11);
+    if(!libre||m.x>arret(m)+1)m.balles=0;                        // un coup l'interrompt en pleine rafale
+    if(m.balles>0){m.cad-=t;if(m.cad<=0){m.cad=.095;m.balles--;tirer(m,T)}}
+  }
+}
+const couleurEtin=()=>Math.random()<.5?'#fff0c0':'#ffb84a';
+function tirer(m,T){
+  const [bx,by]=SPR[m.type].bas,px=m.x+bx-4,py=SOL+rang(m)+by,qx=mur()-32+Math.random()*16,qy=SOL-40-Math.random()*70,l=Math.hypot(qx-px,qy-py);
+  balles.push({x:px,y:py,vx:(qx-px)/l*950,vy:(qy-py)/l*950,fin:qx,deg:T.degats/RAFALE});m.recul=1;
+  impacts.push({x:px+12,y:py,t:.05,r:17});lumieres.push({x:px,y:py,f:.5,t:0,vie:.12});
+  mottes.push({x:m.x-26,y:SOL+rang(m)-84,vx:40+Math.random()*90,vy:-130-Math.random()*90,r:2.1,t:.7,c:'#e8b24a'});      // la douille
+}
+function majBalles(t){
+  for(const b of balles){b.x+=b.vx*t;b.y+=b.vy*t;if(b.x>b.fin)continue;b.mort=1;vie-=b.deg;subi+=b.deg;impacts.push({x:b.fin,y:b.y,t:.03,r:9});
+    const pierre=['#9a938a','#6d5a58','#cfe0ee','#8f8c6a'][monde(niv)];for(let k=0;k<2;k++)mottes.push({x:b.fin+4,y:b.y,vx:40+Math.random()*110,vy:-40-Math.random()*110,r:1.3+Math.random()*1.6,t:.35+Math.random()*.25,c:pierre})}
+  balles=balles.filter(b=>!b.mort);
+}
+function dessinBalles(){
+  x.save();x.lineCap='round';for(const b of balles)for(const [l,c,k] of [[5,'#ff9a2e99',.030],[2.4,'#fff6cf',.022]]){x.strokeStyle=c;x.lineWidth=l;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*k,b.y-b.vy*k);x.stroke()}x.restore();
+}
+function choquer(m){
+  m.elan=0;m.fonce=1;secousse=Math.max(secousse,.16);impacts.push({x:m.x-96,y:SOL+rang(m)-58,t:0,r:36});motte(m.x-70,SOL-4,12,1);
+}
+function flammeDresseur(m){
+  const f=m.feug||0,i=I.dres_f;if(f<=.02||!i||!i.width||m.touche>0)return;const q=phase(m),[bx,by]=BOUCHE[q.marche||q.repos?0:q.pose===LEVEE?1:2],T=performance.now()/1000,v=1+.12*Math.sin(T*31+m.p)+.08*Math.sin(T*53),k=(.55+1.15*f)*26/i.width;
+  x.save();x.translate(bx,by);x.rotate(.07*Math.sin(T*23+m.p));x.scale(k*(1+.10*Math.sin(T*41)),k*v*(1-.25*f));x.drawImage(i,-i.width*.92,-i.height*.59);x.restore();lueur(bx-18-14*f,by,20+26*f,'255,140,40',.20+.25*f);
+}
+// le gobelin libéré saute de joie, court au château et rentre par la porte
+function liberer(m){libres.push({x:m.x-46,t:0,s:1,y:rang(m)});textes.push({x:m.x-100,y:SOL-56,v:'LIBRE !',t:1.2})}
+function majLibres(t){
+  for(const q of libres){q.t+=t;if(q.t<.55)continue;const but=mur()+15;if(q.x>but)q.x=Math.max(but,q.x-250*t);else if(porte.o>.6)q.s-=t/.7}
+  libres=libres.filter(q=>q.s>0);
+}
+function dessinLibres(){
+  const [,,L,H,ax,ay,nb]=PETIT;
+  for(const q of libres){
+    const saut=q.t<.55?-22*Math.abs(Math.sin(q.t/.55*Math.PI*2)):0,f=()=>{ombre(0,1,34,.4);eclaire(x,'dres_g','dres_g',nb,Math.floor(q.t*17)%nb,-ax,-ay+saut,L,H,eclairage(q.x,SOL-25),nb)};
+    if(q.s<1)parLaPorte(q.s,f);else{x.save();x.translate(q.x,SOL+2+q.y*Math.min(1,Math.max(0,(q.x-mur()-15)/80)));f();x.restore()}
+  }
+}
 function mourir(m){
+  if(m.type==='dres')liberer(m);
   morts.push({type:m.type,boss:m.boss,t:m.t,x:m.x,p:m.p,coup:.5,h:0,a:0,age:0,vx:m.boss?0:60+Math.random()*120,vy:m.boss?0:-(230+Math.random()*130),vr:m.boss?0:4+Math.random()*4,sol:0});
   motte(m.x,SOL-4,m.boss?18:6);
 }
@@ -1179,10 +1246,12 @@ function dessinSouffles(){
 }
 function creer(){
   const boss=NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1]&&aTirer===1,pv=Math.round(Math.pow(1.23,d-1)+(d-1)*.35)*(boss?7:1);
-  const choix=['rasta','rasta'];if(niv>=2)choix.push('punk');if(niv>=3)choix.push('rat');if(niv>=4)choix.push('chev');if(niv>=5)choix.push('moto');
-  const type=boss?'mont':choix[Math.floor(Math.random()*choix.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
+  const choix=['rasta','rasta'];if(niv>=2)choix.push('punk');if(niv>=3)choix.push('rat');if(niv>=4)choix.push('chev');if(niv>=5)choix.push('moto');if(niv>=6)choix.push('dres');if(niv>=8)choix.push('phaco');if(niv>=10)choix.push('rombo');
+  const neuf=['dres','phaco','rombo'].find(t=>choix.includes(t)&&!(S0.vus||[]).includes(t));
+  const type=boss?'mont':neuf||choix[Math.floor(Math.random()*choix.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
   const pvie=type==='chev'?Math.max(1,Math.round(vies*.75)):vies,bou=type==='chev'?Math.max(1,Math.round(vies*.5)):0;
   if(!(S0.vus||[]).includes(type)){S0.vus=[...(S0.vus||[]),type];sauver()}
+  if(neuf&&type===neuf)crier({dres:'Lui avoir un gobelin en laisse ! Libérez petit frère !',phaco:'Gros cochon ! Gros cochon qui FONCE !',rombo:'Lui tirer de LOIN ! Ça pas du jeu !'}[neuf],3.4);
   if(boss)dire('boss',3,2.6);
   trolls.push({x:1010+avance(),x0:Math.random(),type,pv:pvie,max:pvie,vu:pvie,bou,boumax:bou,tot:pvie+bou,fant:pvie+bou,boss,t:boss?1.75:1,v:Math.min(150,42+d*5+Math.random()*18)*(boss?.6:1)*T.v,p:Math.random()*6,coup:.6,brule:1});
 }
@@ -1280,15 +1349,17 @@ function maj(t){
   if(aTirer&&attente<=0){creer();aTirer--;attente=Math.max(.3,2.2-d*.17)}
   for(const m of trolls){
     m.p+=t*8;etats(m,t);
+    const T=TYPES[m.type];special(m,T,t);
     if(m.stop>0)m.stop-=t;
-    else if(m.x>arret(m))m.x-=m.v*t*(tu&&tu.k==='vol'?.15:1)*(m.gel>0?(m.boss?.75:.5):1)*(barbele(m)?.55:1);
+    else if(m.x>arret(m))m.x-=m.v*t*(m.elan?2.6:1)*(tu&&tu.k==='vol'?.15:1)*(m.gel>0?(m.boss?.75:.5):1)*(barbele(m)?.55:1);
     else{
-      m.coup-=t/(m.boss?1.6:1)*(barbele(m)?.75:1);if(m.coup<=0){const coup=TYPES[m.type].degats*(m.boss?2.5:1);vie-=coup;subi+=coup;m.coup=1;cogner(m);
+      m.coup-=t/(m.boss?1.6:T.cycle||1)*(barbele(m)?.75:1);if(m.elan)m.coup=0;if(m.coup<=0&&T.portee){m.coup=1;m.balles=RAFALE;m.cad=0}
+      if(m.coup<=0){const coup=T.degats*(m.boss?2.5:m.elan?T.choc:1);vie-=coup;if(m.elan)choquer(m);subi+=coup;m.coup=1;cogner(m);
         const pique=degatsPique();if(pique){frapper(m,pique+Math.floor(d/6),fort(1)>=6?'poison':undefined);m.choc=.4;piqueChoc=.35;for(let k=0;k<9;k++)etins.push({x:m.x-60,y:SOL-55,vx:Math.random()*200-60,vy:-60-Math.random()*190,t:0,vie:.2+Math.random()*.25,c:k%2?'#fff0c0':'#ffb84a',l:1.4+Math.random()*1.6})}}
       
     }
   }
-  lave(t);bruler(t);pouvoirsChateau(t);vieChef(t);animer(t);vieSouffles(t);
+  majBalles(t);majLibres(t);lave(t);bruler(t);pouvoirsChateau(t);vieChef(t);animer(t);vieSouffles(t);
   majPieges(t);majBulldozer(t);
   for(const r of rochers){
     r.vy+=G*ARMES[r.id].g*t;
@@ -1372,7 +1443,7 @@ function finEtape(etoiles,bonus,prime){
 }
 function rond(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill();x.lineWidth=3;x.strokeStyle='#2a1a14';x.stroke()}
 function bloc(a,b,l,h,col){x.fillStyle=col;x.fillRect(a,b,l,h);x.lineWidth=3;x.strokeStyle='#2a1a14';x.strokeRect(a,b,l,h)}
-const I={};for(const[n,s]of Object.entries({ac_livre:'img/ca62047254.webp',bulldozer1:'img/718cf98c80.webp',bulldozer1_r:'img/133880dcea.webp',bulldozer2:'img/68dcd08fa4.webp',bulldozer2_r:'img/8b85f966d4.webp',bulldozer3:'img/c5e9d978e7.webp',bulldozer3_r:'img/a2396c722f.webp',bulldozer4:'img/e7670f588d.webp',bulldozer4_r:'img/0209ad202e.webp',bulldozer5:'img/5c5ea3329e.webp',bulldozer5_r:'img/301eb2e994.webp',bulldozer6:'img/0d11e42ed5.webp',bulldozer6_r:'img/cce7b0e43d.webp',lp_graine1:'img/6a1da9187a.webp',lp_graine2:'img/922388f3d1.webp',lp_graine3:'img/3c3657d6f1.webp',lp_ronces:'img/3fd1356901.webp',lp_crane:'img/e3a014f266.webp',machoire1:'img/9c7ec2cc49.webp',machoire2:'img/5f6bf8d2f9.webp',machoire3:'img/536c4c8087.webp',machoire4:'img/b5b529de9d.webp',rasta_m:'img/31496197f3.webp',rasta_m_r:'img/1f1afb4bab.webp',rasta_a:'img/3b9342e9a6.webp',rasta_a_r:'img/4f06c4fe7e.webp',punk_m:'img/2f155e0e76.webp',punk_m_r:'img/b7059dcdad.webp',punk_a:'img/a31e17f4e6.webp',punk_a_r:'img/1db08f2b18.webp',chev_m:'img/6b74c6872b.webp',chev_m_r:'img/8b60d508cf.webp',chev_a:'img/a345146e66.webp',chev_a_r:'img/6f8de23486.webp',moto_m:'img/7408f97ba9.webp',moto_m_r:'img/56a9d774fc.webp',moto_a:'img/c985478880.webp',moto_a_r:'img/583c7bc8bb.webp',mont_m:'img/cdbea3d800.webp',mont_m_r:'img/99bbf4aa7b.webp',mont_a:'img/75fad42d2a.webp',mont_a_r:'img/2fd81abd94.webp',rat_m:'img/e5fc77204b.webp',rat_m_r:'img/5cdf80dc4b.webp',rat_a:'img/30955a53b1.webp',rat_a_r:'img/f79bc4440a.webp',chef0_r:'img/cec8e466a6.webp',chef1_r:'img/92b55d431d.webp',chef2_r:'img/a8151eb738.webp',chef3_r:'img/3b3f9aa10e.webp',bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',pw_lave:'img/08010ff116.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp',   'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp',  'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/11b9067ace.webp', 'ec_fiche': 'img/eed851a1df.webp',           'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp',   'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
+const I={};for(const[n,s]of Object.entries({dres_m:'img/832fedd8cb.webp',dres_m_r:'img/e22e39b4a5.webp',dres_a:'img/e7dfa19d16.webp',dres_a_r:'img/975e4d2017.webp',rombo_m:'img/9d3e392ffb.webp',rombo_m_r:'img/96010bc140.webp',rombo_a:'img/42707f469d.webp',rombo_a_r:'img/b2f7811b95.webp',phaco_m:'img/962f3dd310.webp',phaco_m_r:'img/57e5971f25.webp',phaco_a:'img/eef9cefad3.webp',phaco_a_r:'img/2264970d71.webp',dres_g:'img/4a85368617.webp',dres_g_r:'img/9d22bd5f62.webp',dres_f:'img/902eb00d09.webp',ac_livre:'img/ca62047254.webp',bulldozer1:'img/718cf98c80.webp',bulldozer1_r:'img/133880dcea.webp',bulldozer2:'img/68dcd08fa4.webp',bulldozer2_r:'img/8b85f966d4.webp',bulldozer3:'img/c5e9d978e7.webp',bulldozer3_r:'img/a2396c722f.webp',bulldozer4:'img/e7670f588d.webp',bulldozer4_r:'img/0209ad202e.webp',bulldozer5:'img/5c5ea3329e.webp',bulldozer5_r:'img/301eb2e994.webp',bulldozer6:'img/0d11e42ed5.webp',bulldozer6_r:'img/cce7b0e43d.webp',lp_graine1:'img/6a1da9187a.webp',lp_graine2:'img/922388f3d1.webp',lp_graine3:'img/3c3657d6f1.webp',lp_ronces:'img/3fd1356901.webp',lp_crane:'img/e3a014f266.webp',machoire1:'img/9c7ec2cc49.webp',machoire2:'img/5f6bf8d2f9.webp',machoire3:'img/536c4c8087.webp',machoire4:'img/b5b529de9d.webp',rasta_m:'img/31496197f3.webp',rasta_m_r:'img/1f1afb4bab.webp',rasta_a:'img/3b9342e9a6.webp',rasta_a_r:'img/4f06c4fe7e.webp',punk_m:'img/2f155e0e76.webp',punk_m_r:'img/b7059dcdad.webp',punk_a:'img/a31e17f4e6.webp',punk_a_r:'img/1db08f2b18.webp',chev_m:'img/6b74c6872b.webp',chev_m_r:'img/8b60d508cf.webp',chev_a:'img/a345146e66.webp',chev_a_r:'img/6f8de23486.webp',moto_m:'img/7408f97ba9.webp',moto_m_r:'img/56a9d774fc.webp',moto_a:'img/c985478880.webp',moto_a_r:'img/583c7bc8bb.webp',mont_m:'img/cdbea3d800.webp',mont_m_r:'img/99bbf4aa7b.webp',mont_a:'img/75fad42d2a.webp',mont_a_r:'img/2fd81abd94.webp',rat_m:'img/e5fc77204b.webp',rat_m_r:'img/5cdf80dc4b.webp',rat_a:'img/30955a53b1.webp',rat_a_r:'img/f79bc4440a.webp',chef0_r:'img/cec8e466a6.webp',chef1_r:'img/92b55d431d.webp',chef2_r:'img/a8151eb738.webp',chef3_r:'img/3b3f9aa10e.webp',bazooka1:'img/21cddca25e.webp',bazooka1_r:'img/f3b3dcb860.webp',bazooka2:'img/ab620b9944.webp',bazooka2_r:'img/b3959c0061.webp',bazooka3:'img/271a0d8006.webp',bazooka3_r:'img/95140085ff.webp',bazooka4:'img/df7a299ea7.webp',bazooka4_r:'img/fc0c569241.webp',bazooka5:'img/85d8847ea8.webp',bazooka5_r:'img/8ef84cb3af.webp',bazooka6:'img/082ed95511.webp',bazooka6_r:'img/3f3c63d3c6.webp',cracheur1:'img/0a7eaf4782.webp',cracheur1_r:'img/d1c2e13748.webp',cracheur2:'img/abc65b9462.webp',cracheur2_r:'img/6167dd80c1.webp',cracheur3:'img/9341b65433.webp',cracheur3_r:'img/fcbc869d2c.webp',cracheur4:'img/c607645241.webp',cracheur4_r:'img/712484a326.webp',cracheur5:'img/e71f6d8724.webp',cracheur5_r:'img/eb04ee49dd.webp',cracheur6:'img/3578ba7001.webp',cracheur6_r:'img/2ccf33965a.webp',fronde1:'img/086c3e56fa.webp',fronde1_r:'img/7bb5aa565a.webp',fronde2:'img/5e12595e7e.webp',fronde2_r:'img/5ef1e4c11f.webp',fronde3:'img/c318a11067.webp',fronde3_r:'img/1683659433.webp',fronde4:'img/52bfbe40ea.webp',fronde4_r:'img/0386917a78.webp',fronde5:'img/fd06b28838.webp',fronde5_r:'img/934e6649a7.webp',fronde6:'img/a990c99941.webp',fronde6_r:'img/3243ab07c8.webp',helico1:'img/61fa89af25.webp',helico1_r:'img/969af8d400.webp',helico2:'img/4657d956e9.webp',helico2_r:'img/70d2230d7b.webp',helico3:'img/fb5eca647a.webp',helico3_r:'img/708e2c5560.webp',helico4:'img/1a56411263.webp',helico4_r:'img/d5115dede8.webp',helico5:'img/70c9a54722.webp',helico5_r:'img/52e8fac73f.webp',helico6:'img/69e7985f85.webp',helico6_r:'img/3a53378629.webp',kamikaze1:'img/60892519e1.webp',kamikaze1_r:'img/2728b328f9.webp',kamikaze2:'img/6a0a71b628.webp',kamikaze2_r:'img/2b7bedf8e0.webp',kamikaze3:'img/e72f6f6af5.webp',kamikaze3_r:'img/6380868b17.webp',kamikaze4:'img/8b32f569d2.webp',kamikaze4_r:'img/8bcfd0e5ae.webp',kamikaze5:'img/adad2ab922.webp',kamikaze5_r:'img/9a03b63ea7.webp',kamikaze6:'img/e2f29acd5f.webp',kamikaze6_r:'img/36723dcde3.webp',rotor1_0:'img/4ca7443a7c.webp',rotor2_0:'img/410a1902d1.webp',rotor2_1:'img/282c432c6d.webp',rotor3_0:'img/5d63ac5d99.webp',rotor3_1:'img/025525641c.webp',rotor3_2:'img/9c60b8ea1b.webp',rotor4_0:'img/d563a91d01.webp',rotor4_1:'img/6cecdb5643.webp',rotor5_0:'img/6272161b09.webp',rotor6_0:'img/9a60a81f89.webp',souffle1:'img/29c7aa9906.webp',souffle2:'img/c4228ed1dd.webp',souffle3:'img/9e56b00675.webp',souffle4:'img/88965bbec3.webp',souffle5:'img/b7db4c0f98.webp',souffle6:'img/bbc4e203f3.webp',vol1:'img/5bf71ae6ba.webp',vol2:'img/b87621eec5.webp',vol3:'img/f70f9367fc.webp',vol4:'img/9d7aef425d.webp',vol5:'img/49f3d5ce37.webp',vol6:'img/6039a332ea.webp',base0_0:'img/c285085a4e.webp',base0_1:'img/f384b9583c.webp',base0_2:'img/d634de0d72.webp',base0_3:'img/ae0be832d0.webp',base1_0:'img/96333b681f.webp',base1_1:'img/69a922fcba.webp',base1_2:'img/ae39ce6603.webp',base1_3:'img/88cd14905d.webp',base2_0:'img/f181a5291f.webp',base2_1:'img/3baad51732.webp',base2_2:'img/cf23bd050e.webp',base2_3:'img/7070aad06a.webp',base3_0:'img/3f8c5f7f05.webp',base3_1:'img/566e8ca78c.webp',base3_2:'img/4514569238.webp',base3_3:'img/762faf3d0e.webp',base4_0:'img/d67a8ab822.webp',base4_1:'img/a2cc9e37b9.webp',base4_2:'img/169e407850.webp',base4_3:'img/b4c5331bea.webp',base5_0:'img/2f63c41272.webp',base5_1:'img/90e8806e52.webp',base5_2:'img/f9325967bb.webp',base5_3:'img/b9ffb4c581.webp',explo:'img/0051a0d56b.webp',he_crat:'img/116d3db4c7.webp',defaite:'img/b33780e6ff.webp',ic_marais:'img/70cb60eba5.webp',ic_vague:'img/dc2e92c9a8.webp',jet2:'img/a154720051.webp',jet3:'img/af36b27a66.webp',jet4:'img/afc227c8bc.webp',jet5:'img/f1428c4670.webp',jet6:'img/a3b29f27a2.webp',chef0:'img/00fbf0f9f9.webp',chef1:'img/f84d8095ba.webp',chef2:'img/806768578a.webp',chef3:'img/a411939616.webp',fort4:'img/8d4c42edcb.webp',fort5:'img/fec34dd697.webp',pique4:'img/256ef577cf.webp',pique5:'img/a1f7557136.webp',chaudron:'img/e299a1939a.webp',chaudron_v:'img/d8930a75d2.webp',lave_sol:'img/780cd4686f.webp',pw_lave:'img/08010ff116.webp',pp_fait:'img/169c65db9a.webp',pp_suivant:'img/155b68d285.webp',pp_ferme:'img/d89defdb7b.webp',pp_pouvoir:'img/b887a3c25c.webp',sa_stats:'img/c2d4048d7b.webp',lv_fond:"img/321730610b.webp",lv_case:"img/e050bfc99c.webp",lv_case_on:"img/42181a44a2.webp",lv_monde0:"img/e106a20ca2.webp",lv_monde1:"img/fc9d5efb31.webp",lv_monde2:"img/6e1d70e13e.webp",lv_monde3:"img/3f01a60688.webp",lv_faible:"img/61dce4d3b6.webp",lv_resiste:"img/8c9eb54e2a.webp",el_feu:"img/7fd0b29e22.webp",el_poison:"img/33c286ba8f.webp",el_glace:"img/f96610b304.webp",el_piques:"img/3abdad00da.webp",el_foudre:"img/b22aa05102.webp",'ct_base4': 'img/ed17107a2f.webp', 'ct_base5': 'img/52dea55981.webp', 'ct_base6': 'img/d406d44d30.webp', 'ct_bras4': 'img/81e9aee392.webp', 'ct_bras5': 'img/51cb151029.webp', 'ct_bras6': 'img/c786be8ed6.webp', 'cb_base4': 'img/8042902cf8.webp', 'cb_base5': 'img/f32a012927.webp', 'cb_base6': 'img/8372c4ce7e.webp', 'cb_top4': 'img/28bf49f0d8.webp', 'cb_top5': 'img/b255d804ed.webp', 'cb_top6': 'img/763b5bae26.webp', 'mo_base4': 'img/8042902cf8.webp', 'mo_base5': 'img/f32a012927.webp', 'mo_base6': 'img/8372c4ce7e.webp', 'mo_top4': 'img/c28a60cee9.webp', 'mo_top5': 'img/085e450870.webp', 'mo_top6': 'img/a7cc26a98f.webp', 'roc5': 'img/51f7cfef28.webp', 'roc6': 'img/12eca3de1f.webp', 'roc7': 'img/06a1b2f089.webp', 'bm5': 'img/dd75e99dc7.webp', 'bm6': 'img/7121103485.webp', 'bm7': 'img/b2a73539a8.webp', 'fl5': 'img/b3daa2d3ab.webp', 'fl6': 'img/412eaf31cd.webp', 'fl7': 'img/4e713706c8.webp', 'panneau': 'img/51ca18a49b.webp', 'et0': 'img/67b19605da.webp', 'et1': 'img/840168a4f4.webp', 'et2': 'img/f1f056a07a.webp', 'carte3': 'img/da5da44f7a.webp', 'fond3': 'img/fbb50b14bf.webp', 'carte4': 'img/69c60d8481.webp', 'fond4': 'img/b056383a2c.webp', 'flammes': 'img/062c9482d3.webp', 'carte2': 'img/b50c5573d5.webp', 'fond2': 'img/f6b7c2d957.webp', 'he_caisse': 'img/30e30ead4c.webp', 'cb_base1': 'img/cef01e2ae1.webp', 'cb_base2': 'img/fea418e7ca.webp', 'cb_base3': 'img/b5337e4daa.webp', 'cb_top1': 'img/f01e2bbd41.webp', 'cb_top2': 'img/1680386742.webp', 'cb_top3': 'img/fdf97bb4de.webp', 'mo_base1': 'img/c06606a260.webp', 'mo_base2': 'img/15e7d9d082.webp', 'mo_base3': 'img/bc98cd978d.webp', 'mo_top1': 'img/f6b762d6d4.webp', 'mo_top2': 'img/dcaa286aba.webp', 'mo_top3': 'img/ab3c8f1c65.webp', 'bm1': 'img/6df188b9bc.webp', 'bm2': 'img/25575c890e.webp', 'bm3': 'img/036a22253f.webp', 'bm4': 'img/43e264346b.webp', 'fl1': 'img/eb1913d701.webp', 'fl2': 'img/65e473d09c.webp', 'fl3': 'img/82b0a39c92.webp', 'fl4': 'img/0c19dbb93b.webp', 'ct_base1': 'img/bd30500490.webp', 'ct_base2': 'img/4e092f87bf.webp', 'ct_base3': 'img/7e05fd0322.webp', 'ct_bras1': 'img/050ba173b8.webp', 'ct_bras2': 'img/0ec3dccc84.webp', 'ct_bras3': 'img/bb0325cf7e.webp', 'roc1': 'img/f19a254533.webp', 'roc2': 'img/d9e1dca3cb.webp', 'roc3': 'img/2f9ef23cee.webp', 'roc4': 'img/a05fb79e20.webp', 'dg_crit': 'img/a423c1de97.webp', 'barre': 'img/35a2aa81a4.webp',   'ds_rempart': 'img/dfead0968b.webp', 'ds_vague': 'img/ae974c344b.webp', 'fort0': 'img/4e1cbfc97c.webp', 'fort1': 'img/81bb166be7.webp', 'fort2': 'img/4d389d6735.webp', 'fort3': 'img/dc2046e78f.webp', 'pique1': 'img/450828d704.webp', 'pique2': 'img/bb8f985ea7.webp', 'pique3': 'img/ca156d2d81.webp', 'ic_mur': 'img/90c96faf57.webp', 'ic_pique': 'img/40bd63c473.webp', 'ic_piege': 'img/20dab734bc.webp',  'ec_chat': 'img/a96f7b53e4.webp', 'r_catapulte': 'img/b830cf22dc.webp', 'r_arbalete': 'img/c908d7b4cd.webp', 'r_mortier': 'img/2028e4af05.webp', 'ic_cail': 'img/ce6f1874a0.webp', 'ic_cad': 'img/dd3af122cc.webp', 'ic_nb': 'img/346fe7500d.webp', 'ec_arm': 'img/6b414e349d.webp', 'ec_farm': 'img/01b033ed1e.webp', 'ic_deg': 'img/04a9678aab.webp', 'ic_por': 'img/c71d2d50b0.webp', 'ic_rec': 'img/0caf249e07.webp', 'ec_gob': 'img/11b9067ace.webp', 'ec_fiche': 'img/eed851a1df.webp',           'carte': 'img/9b87bac908.webp', 'n_fait': 'img/0a996e06ce.webp', 'n_ici': 'img/a301e9b5f9.webp', 'n_ici_vide': 'img/728fe71325.webp', 'n_bois': 'img/780fe3ed94.webp', 'n_crane': 'img/b9a802013b.webp', 'n_roi': 'img/c014529fe7.webp', 'm_feu': 'img/2d5452a260.webp', 'm_baz': 'img/53caa178f9.webp', 'm_tonneau': 'img/2d1175030c.webp', 'fusee': 'img/f71ce2ea4d.webp', 'fond': 'img/c2e48df392.webp',   'gob': 'img/3765e71b44.webp', })){I[n]=new Image();I[n].src=s}
 function img(n,a,b,l,g=x){const i=I[n];if(i&&i.width)g.drawImage(i,a,b,l,l*i.height/i.width)}
 // catapulte : le châssis suit la cadence, les cuillères suivent le nombre de boulets (mesures prises dans le dessin)
 const CK=160/685,cx0=a=>60+(a-495)*CK,cy0=a=>374-(740-a)*CK;
@@ -1420,7 +1491,7 @@ const PORTES=[
 let porte={o:0},bulldozer=null,numero=0;
 const contourPorte=()=>PORTES[fort(0)],doux3=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
 function majPorte(t){
-  const b=bulldozer,ouvre=tonneaux.some(q=>q.s<1)||b&&(b.e===0||b.e===4||b.e===3&&b.x<mur()+150),avant=porte.o;
+  const b=bulldozer,ouvre=tonneaux.some(q=>q.s<1)||libres.some(q=>q.x<mur()+120)||b&&(b.e===0||b.e===4||b.e===3&&b.x<mur()+150),avant=porte.o;
   porte.o=Math.max(0,Math.min(1,porte.o+(ouvre?t*5:-t*3.2)));
   if(avant>0&&porte.o===0){const P=contourPorte(),q=P[P.length-1];motte((P[0][0]+q[0])/2,(P[0][1]+q[1])/2,5,.5);secousse=Math.max(secousse,.05)}
 }
@@ -2176,17 +2247,17 @@ function dessin(){
     if(!m.type){piege(m,1);continue}
     const marche=m.x>arret(m)&&!(m.pris>0),k=m.t,X=m.x+(m.dec||0);
     ombre(X+(m.boss?0:4),SOL+1+rang(m),m.boss?200:88*k);
-    x.save();x.translate(X,SOL+rang(m));if(!m.boss)x.scale(k,k);x.save();posture(m);corps(m);x.restore();balayage(m);x.restore();
+    x.save();x.translate(X,SOL+rang(m));if(!m.boss)x.scale(k,k);x.save();posture(m);corps(m);if(m.type==='dres')flammeDresseur(m);x.restore();balayage(m);x.restore();
     if(marche&&Math.abs(Math.cos(cycle(m)*Math.PI*2))<.15&&Math.random()<.25)motte(X+20,SOL+rang(m)-2,m.boss?4:1,.3);
     if(m.boss){barreVie(m,300,62,360,30);ecrit('Troll des montagnes',480,83,15,'#fff','#17100c')}
     else barreVie(m,X-32,SOL+rang(m)-178*k,64,14);
   }
   for(const m of meteores)meteore(m);
-  if(bulldozer)engin(bulldozer);gobelins3D();piquets(1);
+  dessinLibres();if(bulldozer)engin(bulldozer);gobelins3D();piquets(1);
   barils();airs();
   cuilleresEnFeu();brasier();scintiller();
   for(const r of rochers){sillage(r);x.save();const z=approche(r);x.translate(r.x,r.y);x.scale(z,z);x.translate(-r.x,-r.y);if(r.id==='arbalete')carreau(r.x,r.y,Math.atan2(r.vy,r.vx),r.type);else if(r.id==='mortier'){x.save();x.translate(r.x,r.y);x.rotate(!brule(r.type)?r.x/60:Math.atan2(-r.vy,-r.vx)+1.1);obus(0,0,gabarit(r)*.85,r.type);x.restore()}else{x.save();x.translate(r.x,r.y);x.rotate(!brule(r.type)?r.x/40:Math.atan2(-r.vy,-r.vx)+1.15);boulet(0,0,gabarit(r),r.type);x.restore()}x.restore()}
-  dessinImpacts();dessinMottes();
+  dessinBalles();dessinImpacts();dessinMottes();
   dessinSouffles();
   if(I['vol'+niv6('kamikaze')].width)for(const e of explosions){const t=e.t;x.save();x.translate(e.x-110*t,SOL-70-560*t+470*t*t);x.rotate(-8*t);x.globalAlpha=Math.min(1,(1.3-t)*4);{const v=I['vol'+niv6('kamikaze')],l=v.width*.62,h=v.height*.62;x.drawImage(v,-l/2,-h/2,l,h)};x.restore()}
   if(vise){const v=vitesse(),A=ARMES[arme()],[sx,sy]=depart();for(let i=1;i<=9;i++){const t=i*.07,px=sx+v.vx*t,py=sy+v.vy*t+G*A.g*t*t/2;
