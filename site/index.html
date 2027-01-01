@@ -481,7 +481,7 @@ function roue(){
   x.restore();
 }
 // numéro affiché dans les réglages : à augmenter à chaque mise en production (outils/verifier_version.py le contrôle) ; CODE est rempli par construire.py
-const VERSION='9',VERSION_DATE='1er janvier 2027',CODE='bca71';
+const VERSION='9',VERSION_DATE='1er janvier 2027',CODE='a1312';
 function numeroVersion(){el('p','Version '+VERSION+(/^deploy-preview|^test--/.test(location.hostname)?' (site de TEST)':'')+' · '+VERSION_DATE+' · code '+CODE,contenu).className='numero'}
 function reglages(){
   ouvrir('Réglages','Vitesse du jeu');
@@ -535,7 +535,7 @@ function fiche(i){
 // deg = dégâts en plus de la base, taille = portée ou rayon, nb = nombre de tirs, rec = recharge en secondes
 const GOBS={
  cracheur:{nom:'Seb',prix:60,base:0,deg:[1,2,3,4,5,6],taille:[70,92,114,128,142,156],nb:[6,18,18,18,18,18],rec:[25,21,17,15,13,11],stats:[['Dégâts de feu','deg'],['Portée du jet','taille'],['Recharge','rec']]},
- kamikaze:{nom:'Bombe-Fou',prix:125,base:3,force:[6.7,15.8,16.3,15.6,17.2,17],deg:[0,2,4,6,8,11],taille:[140,165,190,215,240,265],nb:[1,1,1,1,1,1],rec:[30,21,17,15,14,14],stats:[['Dégâts du baril','deg'],['Taille de l’explosion','taille'],['Recharge','rec']]},
+ kamikaze:{nom:'Bombe-Fou',prix:125,base:3,force:[6.7,15.8,16.3,15.6,17.2,17],deg:[0,2,4,6,8,11],taille:[140,165,190,215,240,265],nb:[1,1,1,1,1,1],rec:[30,21,17,15,14,20],stats:[['Dégâts du baril','deg'],['Taille de l’explosion','taille'],['Recharge','rec']]},
  fronde:{nom:'Lance-Pierre',prix:100,base:3,force:[2.1,3.9,5.1,4,4.5,3.8],deg:[0,2,4,6,8,10],nb:[1,2,2,3,3,4],rec:[22,20,19,17,16,14],stats:[['Dégâts du nuage','deg'],['Graines','nb'],['Recharge','rec']]},
  bazooka:{nom:'Bazooka',prix:200,base:3,force:[1.3,4,3.7,3.8,3.3,2.8],deg:[0,1,2,4,5,7],nb:[3,3,4,4,5,6],rec:[20,18,17,15,14,12],stats:[['Dégâts par fusée','deg'],['Fusées','nb'],['Recharge','rec']]},
  helico:{nom:'Looping',prix:250,base:5,force:[5,11.3,8,8.3,6.9,7],deg:[0,2,4,6,8,11],nb:[1,1,2,2,3,3],rec:[35,22,19,17,16,16],stats:[['Dégâts par caisse','deg'],['Caisses','nb'],['Recharge','rec']]},
@@ -680,7 +680,7 @@ function detail(id,retour){
     calque(s,'pas'+(fait?' faite':proche?' proche':''),fait||proche?k+1:'🔒',X(k)-d/2,490-d/2,d,d)}
   // ce que donne le niveau, et ce que donnera le suivant
   G0.stats.forEach(([nom,k],i)=>{
-    const y=552+i*104,v=m=>k==='deg'?degatsGob(id,m,0)*25:stat(id,k,m)+(k==='rec'?' s':'');
+    const y=552+i*104,v=m=>id==='kamikaze'&&m===6&&k!=='rec'?(k==='deg'?'TOUS':'Toute la carte'):k==='deg'?degatsGob(id,m,0)*25:stat(id,k,m)+(k==='rec'?' s':'');
     image(s,k==='deg'?'ic_deg':k==='rec'?'ic_rec':'ic_por',1013,y,92,92,'icone');
     calque(s,'nom',nom,1122,y+4,380,38);
     const l=calque(s,'valeur',recrue?v(n):v(1),1122,y+42,380,48);
@@ -696,7 +696,8 @@ function detail(id,retour){
     const eq=S0.equipe.includes(id),plein=!eq&&S0.equipe.length>=EQUIPE;
     const e=toucher(s,'',640,915,330,75,()=>{if(eq)S0.equipe.splice(S0.equipe.indexOf(id),1);else S0.equipe.push(id);sauver();ici()},'petit',eq?'Retirer de l’équipe':plein?'Équipe complète':'Mettre dans l’équipe');
     e.disabled=plein;
-    if(!max)calque(s,'coche','Niveau '+(n+1)+' : nouveau look'+(id==='cracheur'&&n===1?' et un 2e Seb':''),450,0,600,40).style.top='89.8%';
+    const arme6={helico:'mitrailleuse Gatling',kamikaze:'bombe ATOMIQUE'}[id];
+    if(!max||arme6)calque(s,'coche',max?'Il a sa '+arme6+' !':'Niveau '+(n+1)+' : nouveau look'+(id==='cracheur'&&n===1?' et un 2e Seb':n===5&&arme6?' et '+arme6+' !':''),450,0,600,40).style.top='89.8%';
   }
   toucher(s,'Fermer',1513,262,75,68,()=>gobelins(retour));
 }
@@ -753,7 +754,7 @@ function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(adouci())d=vague<3?1:2;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=adouci()?2+vague*2:2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
   vedette=vague===1?quiEntre():null;surScene=null;if(vedette)aTirer=Math.max(4,Math.round(aTirer*ENTREES[vedette][0]));
-  menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];balles=[];libres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
+  menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];balles=[];plombs=[];atome=null;libres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
   dire('debut',1,2.4);debutLecon();
 }
 const TYPES={rasta:{pv:1,v:1,degats:7,or:1,faible:'feu',resiste:'poison'},punk:{pv:1.4,v:1.2,degats:10,or:1.5,faible:'piques',resiste:'feu'},chev:{pv:2,v:.7,degats:12,or:2.2,faible:'foudre',resiste:'piques'},rat:{pv:1.1,v:1.5,degats:9,or:2,faible:'poison',resiste:'glace'},moto:{pv:1.6,v:1.25,degats:9,or:1.9,faible:'glace',resiste:'foudre'},mont:{pv:1,v:.75,degats:10,or:2,faible:'feu',resiste:'glace'},
@@ -1382,9 +1383,9 @@ function encaisser(t){
     if(perdu>0){
       // le bouclier prend les coups en premier
       const pris=Math.min(m.bou||0,perdu);m.bou-=pris;m.pv+=pris;
-      chiffres.push({x:m.x+Math.random()*30-15,y:SOL-(m.boss?250:185*m.t),v:Math.round(perdu*25),aff:m.aff,crit:m.crit,bou:pris===perdu,t:0});
+      chiffres.push({x:m.x+Math.random()*30-15,y:SOL-(m.boss?250:185*m.t),v:Math.round(perdu*25),aff:m.aff,crit:m.crit,bou:pris===perdu,t:0,...(m.balle&&pris!==perdu?{balle:1,x:m.x+22+Math.random()*34,y:SOL-(m.boss?190:118*m.t)-Math.random()*26}:{})});
     }
-    m.crit=false;m.aff=null;m.vu=m.pv;
+    m.crit=false;m.aff=null;m.balle=0;m.vu=m.pv;
     const reste=m.pv+(m.bou||0);m.fant=m.fant>reste?Math.max(reste,m.fant-m.tot*t*1.2):reste;
   }
   for(const o of chiffres){o.t+=t;o.y-=28*t}chiffres=chiffres.filter(o=>o.t<(o.crit?1:.8));
@@ -1409,6 +1410,7 @@ function degatsAffiches(){
       const i=I.dg_crit;if(i.width)x.drawImage(i,-84,-34,88,88*i.height/i.width);
       eclat(36,-3,30,11,'#ffb22e');ecrit(txt,36,8,32,'#e8461d','#4a1408');
     }else if(o.bou){ecrit(txt,0,0,24,'#bfeaff','#14324a')}
+    else if(o.balle)ecrit(txt,0,0,19,'#ffe566','#3a1c0c');
     else if(o.v>=100){
       const w=txt.length*9+10;eclat(0,-9,w*.8,12,'#ff8a1e');eclat(0,-9,w*.6,9,'#ffd34d');
       x.fillStyle='#8E5429';x.strokeStyle='#3a1c0c';x.lineWidth=3;
@@ -1663,6 +1665,74 @@ function engin(b){
   if(b.e===1&&b.dep!==undefined&&n>3&&Math.random()<.5)etins.push({x:b.x+E.av-14,y:SOL-4,vx:40+Math.random()*170,vy:-40-Math.random()*130,t:0,vie:.2+Math.random()*.2,c:Math.random()<.5?'#fff0b0':'#ffb02e',l:1+Math.random()*1.3});
 }
 function cible(n){const l=[...trolls].sort((u,v)=>(v.boss-u.boss)||(u.x-v.x));return l[n%l.length]}
+// Looping niveau 6 (demande de Robin) : une Gatling sous la coque. Elle tire pendant tout le vol, avec un passage de plus au-dessus des trolls.
+const PASSE=2.6,CADENCE=1/16,BALLE=.14,AFFUT=[352,330];let plombs=[];       // BALLE : dégâts d'une balle, en part d'une caisse
+function gatling(g,X,Y,k,ang,phase,feu){
+  const or=(y0,y1)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,'#fff0a8');q.addColorStop(.3,'#e0a534');q.addColorStop(.72,'#9a5f14');q.addColorStop(1,'#4a2a08');return q},acier=(y0,y1,c)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,c>0?'#d3dae6':'#8a92a2');q.addColorStop(.45,c>0?'#7d8698':'#4a505e');q.addColorStop(1,'#1d2029');return q};
+  const bloc_=(x0,y0,l,h,r,c)=>{g.beginPath();g.roundRect?g.roundRect(x0,y0,l,h,r):g.rect(x0,y0,l,h);g.fillStyle=c;g.fill();g.stroke()};
+  g.save();g.translate(X,Y);g.scale(k,k);g.lineJoin='round';g.strokeStyle='#1c1110';g.lineWidth=5;
+  g.beginPath();g.moveTo(-20,-34);g.lineTo(20,-34);g.lineTo(12,2);g.lineTo(-12,2);g.closePath();g.fillStyle=or(-34,4);g.fill();g.stroke();                     // le pied, vissé à la coque
+  g.rotate(ang);if(Math.cos(ang)<0)g.scale(1,-1);if(feu)g.translate(-5*Math.random(),0);
+  const tubes=[0,1,2,3,4,5].map(i=>{const a=phase+i*Math.PI/3;return[Math.sin(a)*13,Math.cos(a)]}).sort((u,v)=>u[1]-v[1]);g.lineWidth=3.5;
+  for(const [y,z] of tubes){bloc_(30,y-5,104,10,3,acier(y-5,y+5,z));g.fillStyle='#0c0a0d';g.beginPath();g.ellipse(133,y,2.5,3.5,0,0,7);g.fill()}
+  g.lineWidth=5;bloc_(56,-20,10,40,4,or(-20,20));bloc_(112,-19,9,38,4,or(-19,19));bloc_(-38,-23,76,46,13,acier(-23,23,1));bloc_(-30,-24,9,48,3,or(-24,24));bloc_(22,-24,10,48,3,or(-24,24));
+  g.beginPath();g.arc(-4,0,9,0,7);g.fillStyle='#2fae6a';g.fill();g.stroke();g.fillStyle='#c8ffdc';g.beginPath();g.arc(-7,-3,2.6,0,7);g.fill();
+  g.restore();
+}
+function mitrailler(q,t,jusque){
+  const tire=q.t>.7&&q.t<jusque,vivant=m=>trolls.includes(m)&&m.pv+(m.bou||0)>(m.plomb||0)&&m.x<945;
+  if(!tire||!vivant(q.proie)||(q.rafale||0)<=0){const l=tire?trolls.filter(vivant).sort((u,v)=>u.x-v.x):[];q.proie=(q.n<stat('helico','nb')&&l.find(o=>o.x>q.x+110))||l[0]||null;q.rafale=8}       // 8 balles, puis il choisit : devant lui pendant le largage, le plus avancé pendant le passage
+  const ca=Math.cos(q.lacet||0)<0,k=.35*(1+.015*6)*1.22;q.gx=q.x+(AFFUT[0]-P3.helico[5].pied[0])*k/1.22*(ca?-1:1);q.gy=q.y+52;
+  const m=q.proie,vers=m?Math.atan2(SOL+rang(m)-62*m.t-q.gy,m.x-8-q.gx):ca?Math.PI-.35:.35;let e=vers-(q.ang===undefined?.35:q.ang);e=Math.atan2(Math.sin(e),Math.cos(e));q.ang=(q.ang===undefined?.35:q.ang)+e*Math.min(1,t*11);
+  q.tourne=Math.max(0,Math.min(1,(q.tourne||0)+(m?t*4:-t*1.6)));q.phase=(q.phase||0)+q.tourne*t*34;q.feu=Math.max(0,(q.feu||0)-t);
+  if(!m||q.tourne<.7)return;q.cad=(q.cad||0)-t;
+  while(q.cad<=0){q.cad+=CADENCE;q.rafale--;q.feu=.07;
+    const bx=q.gx+Math.cos(q.ang)*134*k,by=q.gy+Math.sin(q.ang)*134*k,tx=m.x+(Math.random()-.5)*26,ty=SOL+rang(m)-(30+Math.random()*75)*m.t,l=Math.hypot(tx-bx,ty-by);
+    plombs.push({x:bx,y:by,vx:(tx-bx)/l*1350,vy:(ty-by)/l*1350,r:l/1350,m});impacts.push({x:bx+Math.cos(q.ang)*7,y:by+Math.sin(q.ang)*7,t:.06,r:15});lumieres.push({x:bx,y:by,f:.4,t:0,vie:.1});
+    mottes.push({x:q.gx-4,y:q.gy+4,vx:-50-Math.random()*80,vy:-60-Math.random()*90,r:1.9,t:.8,c:'#e8b24a'})}
+}
+function majPlombs(t){
+  for(const b of plombs){b.r-=t;b.x+=b.vx*t;b.y+=b.vy*t;if(b.r>0)continue;b.fini=1;impacts.push({x:b.x,y:b.y,t:.05,r:11});
+    const m=b.m;if(!trolls.includes(m)){if(Math.random()<.4)motte(b.x,SOL-2,2,.5);continue}
+    m.plomb=(m.plomb||0)+degatsGob('helico')*BALLE;m.choc=Math.max(m.choc||0,.5);
+    if((m.touches=(m.touches||0)+1)%5===0||m.plomb>=m.pv+(m.bou||0)){const n=m.plomb;m.plomb=0;m.balle=1;frapper(m,n)}}                         // un seul chiffre pour cinq balles
+  plombs=plombs.filter(b=>!b.fini);
+}
+function dessinPlombs(){
+  if(!plombs.length)return;x.save();x.lineCap='round';for(const b of plombs)for(const [l,c,k] of [[5,'#ffb02e88',.026],[2.2,'#fffbe0',.019]]){x.strokeStyle=c;x.lineWidth=l;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-b.vx*k,b.y-b.vy*k);x.stroke()}x.restore();
+}
+// Bombe-Fou niveau 6 (demande de Robin) : explosion atomique, l'onde balaie toute la carte et tous les trolls y passent
+let atome=null;
+function atomiser(px){
+  atome={x:px,t:0,f:50};balles=[];attente=Math.max(attente,2.2);secousse=Math.max(secousse,.95);marques.push({x:px,r:150,t:-1,teinte:'feu'});crateres.push({x:px,t:0});
+  lumieres.push({x:px,y:SOL-120,f:2.4,t:0,vie:1.8});for(let k=0;k<26;k++)debris.push({x:px+(Math.random()-.5)*60,y:SOL-14,vx:(Math.random()-.5)*900,vy:-(260+Math.random()*520),a:Math.random()*6,va:(Math.random()-.5)*18,t:0,vie:1.2+Math.random()*.7,s:3+Math.random()*6,bois:k%3===0});
+  crier('BOUUUM ! Moi vouloir ENCORE !',2.6);
+}
+function majAtome(t){
+  if(!atome)return;const a=atome;a.t+=t;a.f=50+1150*a.t;
+  if(a.t<1)for(const m of trolls)if(Math.abs(m.x-a.x)<a.f&&m.pv>0){m.plomb=0;frapper(m,m.pv+(m.bou||0)+1)}
+  if(a.t<.75)for(const c of [-1,1])if(a.x+c*a.f>mur()+10&&a.x+c*a.f<970)motte(a.x+c*a.f,SOL-3,5,1.1);
+  if(a.t>3.5)atome=null;
+}
+const graine_=i=>{const v=Math.sin(i*127.1+3.7)*43758.5453;return v-Math.floor(v)};
+function champignon(){
+  if(!atome)return;const {x:X,t}=atome,g=1-Math.exp(-t*2.5),fin=Math.max(0,1-Math.max(0,t-2.3)/1.15),chaud=6.5+t*5.6,cy=SOL-58-212*g-9*t,W=34+128*g;if(fin<=0)return;
+  anneau(X,SOL+2,atome.f,'255,226,160',.95*Math.max(0,1-t/.85),.15);
+  lueur(X,SOL-90,330,'255,150,50',.75*Math.exp(-t*1.5));
+  const P=(px,py,l,n,a,i,pl=1)=>bouffee('explo',n+graine_(i)*2.5,px+Math.sin(t*1.3+i)*4,py,l,a*fin,(graine_(i+9)-.5)*2.4+t*.16*(i%2?1:-1),pl);
+  for(let i=0;i<12;i++){const c=i%2?1:-1,d=(.25+.75*graine_(i+30))*(70+250*g);P(X+c*d,SOL-10-16*graine_(i+4),84+48*g,chaud+5+d/60,.85*(1-.45*g),i,.62)}                                // la poussière au sol
+  for(let i=0;i<8;i++){const u=i/7,py=SOL-22+(cy-SOL+44)*u;P(X+(graine_(i+50)-.5)*16,py,(118-46*Math.sin(u*Math.PI))*(.55+.55*g),chaud+2.4-1.6*u,.98,i+12)}                        // le pied
+  anneau(X,cy+86*g,92*g+46,'255,214,150',.34*Math.max(0,1-t/1.6)*g,.26);
+  const C=[...Array(11)].map((_,i)=>{const a=i/11*Math.PI*2+.3;return[Math.cos(a)*W,Math.sin(a)*24*g,i]}).sort((u,v)=>u[1]-v[1]);                                                       // le chapeau : couronne, dôme, puis le devant
+  for(const [dx,dy,i] of C)if(dy<0)P(X+dx,cy+dy,(112+56*g)*(.9+.25*graine_(i)),chaud+1.2,.98,i+30);
+  for(let i=0;i<6;i++)P(X+(i-2.5)*W*.30,cy-40*g-18*Math.sin(i/5*Math.PI)*g,(128+70*g)*(.9+.2*graine_(i+70)),chaud+.3,1,i+60);
+  for(const [dx,dy,i] of C)if(dy>=0)P(X+dx,cy+dy+6,(112+50*g)*(.9+.25*graine_(i)),chaud-1.3,.98,i+30);
+  lueur(X,cy+22*g,150+70*g,'255,120,30',.55*Math.exp(-t*1.25));
+}
+function eclairAtome(){
+  if(!atome)return;const t=atome.t,a=t<.07?.96:.96*Math.exp(-(t-.07)*6.5);x.save();
+  x.fillStyle='rgba(255,112,24,'+(.26*Math.exp(-t*1.1)).toFixed(3)+')';x.fillRect(-30,-30,1020,600);if(a>.01){x.fillStyle='rgba(255,252,236,'+a.toFixed(3)+')';x.fillRect(-30,-30,1020,600)}x.restore();
+}
 // l'Looping : décolle du rempart, va larguer ses caisses sur les trolls, puis rentre
 const MONTEE=1.3,ENTRE=.5,RETOUR=1.4,CHUTE=.65,HY=170,DEPART=[105,285];
 function visee(n){
@@ -1680,13 +1750,18 @@ function vol(t){
   if(helico){
     const q=helico;q.t+=t;const total=stat('helico','nb');
     while(q.cibles.length<total)q.cibles.push(visee(q.cibles.length));
-    const fin=MONTEE+(total-1)*ENTRE,lisse=u=>u*u*(3-2*u),avant=q.x;
+    const gat=niv6('helico')===6,fin=MONTEE+(total-1)*ENTRE,lisse=u=>u*u*(3-2*u),avant=q.x;
+    if(q.rentre===undefined)q.rentre=fin+.25+(gat?PASSE:0);if(gat&&!trolls.length&&!aTirer&&q.n>=total)q.rentre=Math.max(fin+.25,Math.min(q.rentre,q.t));
     if(q.t<MONTEE){const u=lisse(q.t/MONTEE);q.x=DEPART[0]+(q.cibles[0]-DEPART[0])*u;q.y=DEPART[1]+(HY-DEPART[1])*Math.sin(u*Math.PI/2)}
     else if(q.t<fin){const k=Math.floor((q.t-MONTEE)/ENTRE),u=(q.t-MONTEE)/ENTRE-k;q.x=q.cibles[k]+(q.cibles[k+1]-q.cibles[k])*u;q.y=HY}
-    else if(q.n>=total){if(q.parti===undefined)q.parti=q.x;const u=(q.t-fin-.25)/RETOUR;if(u>0){q.x=q.parti+(-150-q.parti)*u*u;q.y=HY-60*u}if(u>=1)helico=null}
-    if(t>0){q.v=(q.v||0)+((q.x-avant)/t-(q.v||0))*Math.min(1,t*7);q.lacet=(q.lacet||0)+((q.n>=total&&q.t>fin+.2?Math.PI:0)-(q.lacet||0))*Math.min(1,t*6)}
+    else if(gat&&q.n>=total&&q.t<q.rentre){                                                     // le passage de mitraille : il se place un peu à gauche de sa proie
+      const m=q.proie,but=m?Math.max(mur()+5,Math.min(790,m.x-165))+Math.sin(q.t*2.3)*42:q.x;q.x+=Math.max(-420*t,Math.min(420*t,(but-q.x)*Math.min(1,t*2.6)));q.y=HY+Math.sin((q.t-fin)*3)*9}
+    else if(q.n>=total){if(q.parti===undefined)q.parti=q.x;const u=(q.t-q.rentre)/RETOUR;if(u>0){q.x=q.parti+(-150-q.parti)*u*u;q.y=HY-60*u}if(u>=1)helico=null}
+    if(t>0){q.v=(q.v||0)+((q.x-avant)/t-(q.v||0))*Math.min(1,t*7);q.lacet=(q.lacet||0)+((q.n>=total&&q.t>q.rentre-.05?Math.PI:0)-(q.lacet||0))*Math.min(1,t*6)}
     while(helico&&q.n<total&&q.t>=MONTEE+q.n*ENTRE){const x0=q.cibles[q.n];caisses.push({x:x0,y0:q.y+45,y:q.y+45,t:0,a:0});q.n++}
+    if(helico&&gat&&t>0)mitrailler(q,t,q.rentre);
   }
+  majPlombs(t);majAtome(t);
   for(const c of caisses){
     c.t+=t;const u=Math.min(1,c.t/CHUTE);c.y=c.y0+(SOL-22-c.y0)*u*u;c.a=Math.sin(c.t*9)*.18;
     if(u>=1){
@@ -1766,7 +1841,7 @@ function lave(t){
     if(b.s<1){if(porte.o>.55){b.s=Math.min(1,b.s+t/.5);b.d+=230*t}continue}   // il dévale le couloir et passe la porte
     b.x+=270*t;b.d+=270*t;
     if(b.x>900||trolls.some(o=>Math.abs(o.x-b.x)<45*o.t)){
-      b.fini=true;explosions.push({x:b.x,t:0});bang.push({x:b.x,y:SOL-45,z:66+4*niv6('kamikaze'),t:0,bois:true});
+      b.fini=true;explosions.push({x:b.x,t:0});if(niv6('kamikaze')===6){atomiser(b.x);continue}bang.push({x:b.x,y:SOL-45,z:66+4*niv6('kamikaze'),t:0,bois:true});
       for(const o of trolls)if(Math.abs(o.x-b.x)<stat('kamikaze','taille'))frapper(o,degatsGob('kamikaze'));
     }
   }
@@ -2243,7 +2318,7 @@ function tonneauRoule(b){
   if(roues){p.roulis=-.05+Math.sin(b.d/13)*.05;Y=SOL+2-Math.abs(Math.sin(b.d/21))*5}
   else{const a=b.d/52;p.roulis=-a;const cc=Math.abs(Math.cos(a)),ss=Math.abs(Math.sin(a)),hau=(h*.43*cc+w*.42*ss)*k,bond=Math.abs(Math.sin(a*2))*7;Y=SOL+2-hau-bond+p.py*k}
   const M=o.meches.map(m=>proj('kamikaze',n,p,m,20)),feu={x:M[0][0],y:M[0][1],z:80,c:[1,.55,.18],f:.6+.06*Math.sin(T*22)};
-  ombre(b.x,SOL+3,128*k/.28,.55);M3(x,'kamikaze',n,b.x,Y,k,p,feu);
+  ombre(b.x,SOL+3,128*k/.28,.55);if(n===6)lueur(b.x,SOL-58,104+9*Math.sin(T*9),'120,255,70',.55);M3(x,'kamikaze',n,b.x,Y,k,p,feu);if(n===6)lueur(b.x,SOL-58,70,'150,255,90',.16+.08*Math.sin(T*9));
   for(const m of M){const X=b.x+m[0]*k,y=Y+m[1]*k;lueur(X,y,26+5*Math.sin(T*70),'255,190,80',.9);lueur(X,y,9,'255,250,220',1);
     if(b.s>=1&&Math.random()<.7)etins.push({x:X,y,vx:-60+Math.random()*140,vy:-40-Math.random()*150,t:0,vie:.15+Math.random()*.25,c:Math.random()<.5?'#fff0b0':'#ff9a2a',l:1+Math.random()*1.4})}
   if(b.s>=1&&Math.random()<.3)motte(b.x-20,SOL-2,1,.5);
@@ -2253,13 +2328,14 @@ function helico3D(q){
   const Y=q.y+o.pied[1]*k*.52+Math.sin(T*5)*2.4,haut=Math.max(0,SOL-q.y);
   ombre(q.x-haut*.12,SOL+4,150*Math.max(.5,1-haut/700),.34);
   x.save();x.translate(q.x,0);x.scale((c<0?-1:1)*Math.max(.62,Math.abs(c)),1);M3(x,'helico',n,0,Y,k,p);helices(x,n,0,Y,k,{...p,miroir:1});x.restore();
+  if(n===6&&q.gx!==undefined)gatling(x,q.gx,Y+(P3.helico[5].pied[1]-AFFUT[1])*-k+2,k*1.3,q.ang||.35,q.phase||0,q.feu>0);
   if(Math.random()<.25)volutes.push({x:q.x-50*c,y:q.y-8,vx:-v*.12,vy:-20,r:7+n,t:0,vie:.7,n:26,a:Math.random()*6,va:.8});
 }
 // ---- menus : le dessin en 2D, avec son feu, son élastique ou ses hélices
 function plat(g,id,n,X,Y,k){
   const i=I[id+n],o=P3[id][n-1],p={fixe:1};if(!i||!i.width)return;
   g.imageSmoothingQuality='high';if(id==='bulldozer')g.drawImage(i,0,0,o.t[0],o.t[1],X-o.pied[0]*k,Y-o.pied[1]*k,o.t[0]*k,o.t[1]*k);else g.drawImage(i,X-o.pied[0]*k,Y-o.pied[1]*k,o.t[0]*k,o.t[1]*k);
-  if(id==='cracheur')souffler(g,n,X,Y,k*.98,p,1);if(id==='fronde')elastique(g,n,X,Y,k,p,1,0,false);if(id==='helico')helices(g,n,X,Y,k,p);
+  if(id==='cracheur')souffler(g,n,X,Y,k*.98,p,1);if(id==='fronde')elastique(g,n,X,Y,k,p,1,0,false);if(id==='helico'){helices(g,n,X,Y,k,p);if(n===6)gatling(g,X+(AFFUT[0]-o.pied[0])*k,Y+(AFFUT[1]-o.pied[1])*k,k*1.3,.30,.35,false)}
 }
 function affiche(s,id,x0,y0,l,h){
   const v=el('canvas','',s,'calque'),g=v.getContext('2d'),n=niv6(id),o=P3[id][n-1],feu=id==='cracheur';v.width=l*2;v.height=h*2;place(v,x0,y0,l,h);
@@ -2356,8 +2432,8 @@ function dessin(){
   barils();airs();
   cuilleresEnFeu();brasier();scintiller();
   for(const r of rochers){sillage(r);x.save();const z=approche(r);x.translate(r.x,r.y);x.scale(z,z);x.translate(-r.x,-r.y);if(r.id==='arbalete')carreau(r.x,r.y,Math.atan2(r.vy,r.vx),r.type);else if(r.id==='mortier'){x.save();x.translate(r.x,r.y);x.rotate(!brule(r.type)?r.x/60:Math.atan2(-r.vy,-r.vx)+1.1);obus(0,0,gabarit(r)*.85,r.type);x.restore()}else{x.save();x.translate(r.x,r.y);x.rotate(!brule(r.type)?r.x/40:Math.atan2(-r.vy,-r.vx)+1.15);boulet(0,0,gabarit(r),r.type);x.restore()}x.restore()}
-  dessinBalles();dessinImpacts();dessinMottes();
-  dessinSouffles();
+  dessinBalles();dessinPlombs();dessinImpacts();dessinMottes();
+  dessinSouffles();champignon();eclairAtome();
   if(I['vol'+niv6('kamikaze')].width)for(const e of explosions){const t=e.t;x.save();x.translate(e.x-110*t,SOL-70-560*t+470*t*t);x.rotate(-8*t);x.globalAlpha=Math.min(1,(1.3-t)*4);{const v=I['vol'+niv6('kamikaze')],l=v.width*.62,h=v.height*.62;x.drawImage(v,-l/2,-h/2,l,h)};x.restore()}
   if(vise){const v=vitesse(),A=ARMES[arme()],[sx,sy]=depart();for(let i=1;i<=9;i++){const t=i*.07,px=sx+v.vx*t,py=sy+v.vy*t+G*A.g*t*t/2;
     if(recharge>0){x.globalAlpha=.55;rond(px,py,3,'#c7451d');x.globalAlpha=1}else{rond(px,py,6.5,'#2a1a14');rond(px,py,4.5,'#fff')}}}
