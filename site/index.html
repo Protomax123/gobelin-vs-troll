@@ -486,7 +486,7 @@ function choixVitesse(rafraichir){
 }
 // ---- musique : un morceau pour l'accueil et les menus, un par monde en combat ; « combat » remplace un monde qui n'a pas encore le sien
 // MORCEAUX est rempli par outils/construire.py avec les fichiers de ressources/musiques (accueil, combat, monde1 à monde6)
-const MORCEAUX={};
+const MORCEAUX={"accueil": "son/accueil-02977df2.mp3", "combat": "son/combat-7fac70f4.mp3"};
 const SON={vol:.6,muet:false};try{Object.assign(SON,JSON.parse(localStorage.getItem('gct-son')))}catch(e){}      // à part : le reset n'y touche pas
 const FONDU=1.6,MUSIQUE={pret:false,cle:'',pistes:[],liens:{},ctx:null,panne:0};
 const morceauVoulu=()=>(enEtape?['monde'+(monde(niv)+1),'combat','accueil']:['accueil']).find(k=>MORCEAUX[k])||'';
@@ -550,7 +550,7 @@ function roue(){
   x.restore();
 }
 // numéro affiché dans les réglages : à augmenter à chaque mise en production (outils/verifier_version.py le contrôle) ; CODE est rempli par construire.py
-const VERSION='11',VERSION_DATE='1er janvier 2027',CODE='30008';
+const VERSION='11',VERSION_DATE='1er janvier 2027',CODE='e4878';
 function numeroVersion(){el('p','Version '+VERSION+(/^deploy-preview|^test--/.test(location.hostname)?' (site de TEST)':'')+' · '+VERSION_DATE+' · code '+CODE,contenu).className='numero';if(VITESSE.n>60)el('p','Fluidité du combat : '+Math.round(1000*VITESSE.n/VITESSE.t)+' images par seconde, '+VITESSE.lents+' à-coup'+(VITESSE.lents>1?'s':''),contenu).className='numero'}
 const VITESSE={n:0,t:0,lents:0};                                       // mesurée pendant le combat seulement, remise à zéro à chaque étape
 function reglages(){
