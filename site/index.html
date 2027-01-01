@@ -139,6 +139,12 @@ button:disabled{opacity:.45}
 .sacre .eclat{width:2.6cqw;height:2.6cqw;background:#fffbe0;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:eclat 2.4s ease-in-out infinite both;pointer-events:none}@keyframes eclat{0%,60%,100%{transform:scale(0) rotate(0)}30%{transform:scale(1) rotate(60deg)}}
 #menu.fin .sacre h2{left:5%;width:90%;top:71.5%;margin:0;color:#ffd34d;font-size:3.4cqw;line-height:1.1;text-shadow:0 .2cqw 0 #2a1a14,0 0 .8cqw #2a1a14}#menu.fin .victoire.sacre p{top:79.6%;color:#ffe9b8;font-size:1.9cqw;text-shadow:0 .15cqw 0 #2a1a14,0 0 .6cqw #2a1a14}#menu.fin .sacre .rang{top:86.5%;flex-wrap:nowrap}#menu.fin .victoire.sacre .rang button{font-size:max(13px,1.9cqw)}
 @media (prefers-reduced-motion:reduce){.sacre *{animation:none!important}.sacre .eclat{display:none}}
+#menu .son{display:flex;align-items:center;gap:8px;margin-left:10px}#menu .son button{font-size:20px;line-height:1;min-width:48px;padding-left:0;padding-right:0}
+.son input{-webkit-appearance:none;appearance:none;width:clamp(96px,17vw,170px);height:34px;margin:0;background:none;touch-action:none}
+.son input::-webkit-slider-runnable-track{height:12px;border-radius:8px;border:2px solid #3a2414;background:linear-gradient(90deg,#f0a228 var(--n),#c9a877 var(--n))}
+.son input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;border:3px solid #3a2414;background:radial-gradient(circle at 35% 30%,#fff2a8,#e07a10)}
+.son input::-moz-range-track{height:10px;border-radius:8px;border:2px solid #3a2414;background:linear-gradient(90deg,#f0a228 var(--n),#c9a877 var(--n))}.son input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:3px solid #3a2414;background:#f0a228}
+.son b{min-width:58px;text-align:left;font-size:15px}.son.muet input{opacity:.5}
 #menu #contenu p.numero{margin:8px 0 0;font-size:12px;font-weight:normal;opacity:.8}
 :root{--vert:#2E5C1E;--rouge:#C7451D;--or:#F0A228;--bois:#8E5429;--fer:#38302B;--clair:#ffe9b8}
 #menu:not(.plein) button:not(.etape){border-style:solid;border-width:10px 16px;border-image:url(img/9d33925397.webp) 22 36 fill/10px 16px stretch;background:none;border-radius:0;color:var(--clair);padding:1px 6px;min-height:42px;text-shadow:0 2px 0 var(--fer)}
@@ -476,6 +482,53 @@ let allure=1;try{const v=+localStorage.getItem('gct-vitesse');if(VITESSES.some(a
 function choixVitesse(rafraichir){
   const o=el('div','',contenu,'rang');
   for(const [nom,v] of VITESSES){const b=bouton((v===allure?'✓ ':'')+nom,()=>{allure=v;try{localStorage.setItem('gct-vitesse',v)}catch(e){}rafraichir()},o,v===allure?'equiper':'');b.setAttribute('aria-pressed',v===allure)}
+  reglageSon(o);
+}
+// ---- musique : un morceau pour l'accueil et les menus, un par monde en combat ; « combat » remplace un monde qui n'a pas encore le sien
+// MORCEAUX est rempli par outils/construire.py avec les fichiers de ressources/musiques (accueil, combat, monde1 à monde6)
+const MORCEAUX={};
+const SON={vol:.6,muet:false};try{Object.assign(SON,JSON.parse(localStorage.getItem('gct-son')))}catch(e){}      // à part : le reset n'y touche pas
+const FONDU=1.6,MUSIQUE={pret:false,cle:'',pistes:[],liens:{},ctx:null,panne:0};
+const morceauVoulu=()=>(enEtape?['monde'+(monde(niv)+1),'combat','accueil']:['accueil']).find(k=>MORCEAUX[k])||'';
+// le téléphone n'autorise le son qu'après un toucher : on réveille trois lecteurs à ce moment-là, puis on les réutilise
+function reveillerSon(){
+  if(MUSIQUE.pret||!Object.keys(MORCEAUX).length)return;MUSIQUE.pret=true;
+  try{const A=window.AudioContext||window.webkitAudioContext;MUSIQUE.ctx=new A()}catch(e){MUSIQUE.ctx=null}
+  for(let k=0;k<3;k++){const a=new Audio(),q={a,g:0,cle:'',fin:true,gain:null};
+    if(MUSIQUE.ctx)try{q.gain=MUSIQUE.ctx.createGain();q.gain.gain.value=0;MUSIQUE.ctx.createMediaElementSource(a).connect(q.gain).connect(MUSIQUE.ctx.destination)}catch(e){q.gain=null}
+    a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';a.play().catch(()=>{});MUSIQUE.pistes.push(q)}
+  if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Goblins vs Trolls'});
+  setInterval(majMusique,100);
+}
+for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,()=>{reveillerSon();if(MUSIQUE.ctx&&MUSIQUE.ctx.state!=='running'&&!document.hidden)MUSIQUE.ctx.resume().catch(()=>{})},true);
+function lancerMorceau(cle){
+  const q=MUSIQUE.pistes.find(q=>!q.cle)||MUSIQUE.pistes.reduce((u,v)=>u.g<v.g?u:v),jeton=q.jeton={};q.a.pause();q.cle=cle;q.g=0;q.fin=false;q.joue=false;
+  // le fichier est chargé en entier une fois, puis gardé
+  (MUSIQUE.liens[cle]=MUSIQUE.liens[cle]||fetch(MORCEAUX[cle]).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)))
+    .then(u=>{if(q.jeton!==jeton||q.fin)return;q.a.src=u;q.joue=true;return q.a.play()})
+    .catch(()=>{if(q.jeton!==jeton)return;if(!q.joue)delete MUSIQUE.liens[cle];q.cle='';if(MUSIQUE.cle===cle){MUSIQUE.cle='';MUSIQUE.panne=performance.now()+8000}});
+}
+function majMusique(){
+  if(document.hidden)return;
+  const voulu=SON.muet||SON.vol<=0?'':morceauVoulu();
+  if(voulu!==MUSIQUE.cle&&performance.now()>MUSIQUE.panne){for(const q of MUSIQUE.pistes)if(q.cle)q.fin=true;MUSIQUE.cle=voulu;if(voulu)lancerMorceau(voulu)}
+  const fort_=SON.vol*SON.vol*(enEtape&&!actif?.5:1);                         // plus doux pendant la pause et entre les vagues
+  for(const q of MUSIQUE.pistes){
+    if(!q.cle)continue;const a=q.a;
+    if(!q.fin&&q.joue&&a.duration>8&&a.currentTime>a.duration-FONDU){q.fin=true;lancerMorceau(q.cle)}      // boucle sans trou : le début revient en fondu sur la fin
+    if(q.fin||q.joue&&!a.paused)q.g=Math.max(0,Math.min(1,q.g+(q.fin?-.1:.1)/FONDU));
+    const v=Math.min(1,Math.sin(q.g*Math.PI/2)*fort_);if(q.gain)q.gain.gain.setTargetAtTime(v,MUSIQUE.ctx.currentTime,.06);else a.volume=v;
+    if(q.fin&&q.g<=0){a.pause();q.cle=''}
+  }
+}
+// appli mise de côté : silence tout de suite, et la musique reprend où elle en était
+document.addEventListener('visibilitychange',()=>{for(const q of MUSIQUE.pistes)if(q.cle&&q.joue){if(document.hidden)q.a.pause();else q.a.play().catch(()=>{})}
+  if(MUSIQUE.ctx)(document.hidden?MUSIQUE.ctx.suspend():MUSIQUE.ctx.resume()).catch(()=>{})});
+function reglageSon(rang){
+  if(!Object.keys(MORCEAUX).length)return;const o=el('div','',rang,'son'),garder=()=>{try{localStorage.setItem('gct-son',JSON.stringify(SON))}catch(e){}montrer()};
+  const b=bouton('',()=>{SON.muet=!SON.muet;if(!SON.muet&&SON.vol<=0)SON.vol=.6;garder()},o),r=el('input','',o),t=el('b','',o);
+  r.type='range';r.min=0;r.max=100;r.step=5;r.setAttribute('aria-label','Volume de la musique');r.oninput=()=>{SON.vol=r.value/100;SON.muet=SON.vol<=0;garder()};
+  const montrer=()=>{const n=SON.muet?0:Math.round(SON.vol*100);b.textContent=SON.muet?'🔇':'♫';b.setAttribute('aria-label',SON.muet?'Remettre la musique':'Couper la musique');b.setAttribute('aria-pressed',SON.muet);r.value=Math.round(SON.vol*100);o.classList.toggle('muet',SON.muet);r.style.setProperty('--n',n+'%');t.textContent=SON.muet?'Coupée':n+' %'};montrer();
 }
 // réglages en plein combat : la partie est en pause tant que le panneau est ouvert
 const ROUE=[602,38];
@@ -484,8 +537,8 @@ function pause(){
   choixVitesse(pause);
   const r=el('div','',contenu,'rang');bouton('Reprendre',()=>{menu.style.display='none';actif=true},r,'combat');
   // abandon en deux touchers, pour ne pas perdre la manche par erreur
+  const b=bouton('Abandonner la manche',()=>{if(b.dataset.sur){tu=null;sauver();accueil()}else{b.dataset.sur=1;b.textContent='Toucher encore : retour à l’accueil'}},r);
   el('p','Si tu abandonnes, tu gardes ton or, mais l’étape est à refaire.',contenu);
-  const q=el('div','',contenu,'rang'),b=bouton('Abandonner la manche',()=>{if(b.dataset.sur){tu=null;sauver();accueil()}else{b.dataset.sur=1;b.textContent='Toucher encore : retour à l’accueil'}},q);
   numeroVersion();
 }
 function roue(){
@@ -497,7 +550,7 @@ function roue(){
   x.restore();
 }
 // numéro affiché dans les réglages : à augmenter à chaque mise en production (outils/verifier_version.py le contrôle) ; CODE est rempli par construire.py
-const VERSION='10',VERSION_DATE='1er janvier 2027',CODE='70f80';
+const VERSION='11',VERSION_DATE='1er janvier 2027',CODE='30008';
 function numeroVersion(){el('p','Version '+VERSION+(/^deploy-preview|^test--/.test(location.hostname)?' (site de TEST)':'')+' · '+VERSION_DATE+' · code '+CODE,contenu).className='numero';if(VITESSE.n>60)el('p','Fluidité du combat : '+Math.round(1000*VITESSE.n/VITESSE.t)+' images par seconde, '+VITESSE.lents+' à-coup'+(VITESSE.lents>1?'s':''),contenu).className='numero'}
 const VITESSE={n:0,t:0,lents:0};                                       // mesurée pendant le combat seulement, remise à zéro à chaque étape
 function reglages(){

@@ -4,10 +4,19 @@ import os,sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 import re,base64,hashlib,io,os,shutil,json
 src=open('jeu/gobelins-contre-trolls.html',encoding='utf-8').read()
+# musiques : ressources/musiques/<nom>.mp3 (préparées par outils/generer_musique.py), nommées par leur contenu
+sons={f[:-4]:open('ressources/musiques/'+f,'rb').read() for f in sorted(os.listdir('ressources/musiques')) if f.endswith('.mp3')} if os.path.isdir('ressources/musiques') else {}
+assert set(sons)<={'accueil','combat',*('monde%d'%k for k in range(1,7))},sons.keys()
+SONS={k:'son/%s-%s.mp3'%(k,hashlib.sha1(b).hexdigest()[:8]) for k,b in sons.items()}
+assert src.count('const MORCEAUX={};')==1
+src=src.replace('const MORCEAUX={};','const MORCEAUX='+json.dumps(SONS)+';')
 # code de la version, affiché dans les réglages : même code en test et en production = même jeu
 assert src.count("CODE='local'")==1
 src=src.replace("CODE='local'","CODE='"+hashlib.sha1(src.encode()).hexdigest()[:5]+"'")
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img');os.makedirs(D+'/icones')
+if sons:
+    os.makedirs(D+'/son')
+    for k,f in SONS.items(): open(D+'/'+f,'wb').write(sons[k])
 vus={}
 def sortir(m):
     b=base64.b64decode(m.group(1));h=hashlib.sha1(b).hexdigest()[:10]
@@ -95,14 +104,18 @@ fichiers=['./','index.html','manifest.webmanifest']+sorted(vus.values())+['icone
 version=hashlib.sha1(html.encode()+b''.join(open(D+'/'+f,'rb').read() for f in fichiers[1:])).hexdigest()[:8]
 open(D+'/sw.js','w').write('''// le jeu garde tous ses fichiers pour marcher sans réseau
 const CACHE='gct-%s',FICHIERS=%s;
+// les musiques sont lourdes : gardées à part, seulement quand on les a entendues une fois, et conservées d'une version à l'autre
+const SONS=%s;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FICHIERS.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE&&n!=='gct-musique').map(n=>caches.delete(n)))).then(()=>caches.open('gct-musique')).then(c=>c.keys().then(l=>Promise.all(l.filter(r=>!SONS.some(s=>r.url.endsWith(s))).map(r=>c.delete(r))))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   // la page : le réseau d'abord, pour recevoir les mises à jour ; les images : le cache d'abord
   if(r.mode==='navigate')e.respondWith(fetch(r).catch(()=>caches.match('index.html')));
+  else if(SONS.some(s=>r.url.endsWith(s)))e.respondWith(caches.open('gct-musique').then(c=>c.match(r).then(x=>x||fetch(r).then(n=>{if(n.status===200)c.put(r,n.clone()).catch(()=>{});return n}))));
   else e.respondWith(caches.match(r).then(x=>x||fetch(r)));
 });
-'''%(version,json.dumps(fichiers)))
+'''%(version,json.dumps(fichiers),json.dumps(sorted(SONS.values()))))
 print('Version',re.search(r"VERSION='([^']+)'",src).group(1),'code',re.search(r"CODE='([^']+)'",src).group(1))
+print(len(sons),'musiques',sum(map(len,sons.values()))//1024,'Ko')
 print(len(vus),'images',os.path.getsize(D+'/index.html')//1024,'Ko page, version',version)
