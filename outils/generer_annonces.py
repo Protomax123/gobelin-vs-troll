@@ -64,5 +64,14 @@ def fait(nom):
     vert = np.float32([112, 150, 52])[None, None] * (1 + .22 * bruit(rng, h, w, 1.5)[..., None]) * np.clip(lum, .6, 1.1)[..., None]; c = c * (1 - mo[..., None]) + vert * mo[..., None]
     pose(o, np.clip(c, 0, 255), pierre)
     Image.fromarray(np.dstack([np.clip(o[..., :3], 0, 255), np.clip(o[..., 3], 0, 1) * 255]).astype(np.uint8)).save(D / f'an_{nom}.webp', quality=84, method=6)
+def titre(nom, txt, large, haut):
+    """une seule ligne, en lettres de braise"""
+    rng = np.random.default_rng(5); w, h = round(W * E), round(H * E); o = np.zeros((h, w, 4), np.float32); m = ligne(txt, 40, large, haut, rng, 1.6)
+    ext = m.copy()
+    for i in range(1, 10): ext = np.maximum(ext, glisse(m, i * .4, i))
+    pose(o, np.float32([26, 12, 14]), cv2.GaussianBlur(cv2.dilate(ext, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))), (0, 0), .8)); pose(o, np.float32([132, 34, 12]), ext)
+    yy = np.mgrid[0:h, 0:w][0] / E; u = np.clip((yy - 22) / 36, 0, 1)[..., None]; c = (np.float32([255, 240, 140]) * (1 - u) + np.float32([255, 120, 20]) * u) * (.72 + .30 * relief(m, 6))[..., None]; pose(o, np.clip(c, 0, 255), m)
+    Image.fromarray(np.dstack([np.clip(o[..., :3], 0, 255), np.clip(o[..., 3], 0, 1) * 255]).astype(np.uint8)[:round(78 * E)]).save(D / f'{nom}.webp', quality=86, method=6)
 if __name__ == '__main__':
+    titre('ti_trophee', 'NOUVEAU TROPHÉE !', 372, 46)
     for n in NOMS: fait(n)
