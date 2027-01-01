@@ -1,6 +1,9 @@
 // Vérification rapide avant envoi : ouvre les écrans et joue un combat, échoue à la moindre erreur.
 // Usage, depuis la racine du dépôt : node outils/verifier.js
 const {chromium}=require('playwright'),path=require('path');
+// d'abord la syntaxe (nom déclaré deux fois, parenthèse oubliée) : sinon le jeu reste bloqué sur l'écran de chargement sans dire pourquoi
+const page=require('fs').readFileSync(path.resolve(__dirname,'../jeu/gobelins-contre-trolls.html'),'utf8');
+for(const m of page.matchAll(/<script>([\s\S]*?)<\/script>/g))try{new (require('vm').Script)(m[1])}catch(e){console.log('ERREUR de syntaxe : '+e.message);process.exit(1)}
 (async()=>{
   const b=await chromium.launch(),p=await b.newPage({viewport:{width:960,height:540}}),err=[];
   p.on('pageerror',e=>err.push(e.message));

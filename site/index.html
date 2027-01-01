@@ -724,6 +724,7 @@ function nouvelle(i){pouvoir=neuf();niv=i;vague=1;vie=vieMax();gain=0;subi=0;tir
 function lancer(){
   const w=monde(niv);d=w?Math.round((niv-w*8)*MONDES[w].d[0])+MONDES[w].d[1]+vague:Math.round(niv*1.1)+vague;if(adouci())d=vague<3?1:2;if(w)teindre(w);trolls=[];rochers=[];bang=[];textes=[];aTirer=adouci()?2+vague*2:2+d*2;attente=0;recharge=0;pretT=0;refus=0;
   if(NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1])aTirer++;
+  vedette=vague===1?quiEntre():null;surScene=null;if(vedette)aTirer=Math.max(4,Math.round(aTirer*ENTREES[vedette][0]));
   menu.style.display='none';angle=AANG;repos=[0,0,0];lumieres=[];impacts=[];balles=[];libres=[];meteores=[];chiffres=[];braises=[];foyers=[];eclats=[];arcs=[];helico=null;bulldozer=null;porte.o=0;caisses=[];crateres=[];graines=[];ronces=[];tonneaux=[];explosions=[];fusees=[];for(const g of Object.values(pouvoir))g.t=-1;cp=neufChateau();morts=[];mottes=[];souffles=[];etins=[];volutes=[];marques=[];secousse=0;chef.fete=0;chef.alarme=false;chef.t=0;actif=true;
   dire('debut',1,2.4);debutLecon();
 }
@@ -1257,14 +1258,26 @@ function dessinSouffles(){
   for(const o of etins){const u=o.t/o.vie;x.globalAlpha=1-u*u;x.strokeStyle=o.c;x.lineWidth=o.l*(1-u*.6);x.beginPath();x.moveTo(o.x,o.y);x.lineTo(o.x-o.vx*.035,o.y-o.vy*.035);x.stroke()}
   x.restore();x.globalAlpha=1;
 }
+// l'entrée en scène d'un nouveau troll (demande de Robin) : à l'étape où il arrive, la vague 1 n'est faite que de lui, puis tout le monde se mélange.
+// [part du nombre habituel de trolls, pour que cette vague ne soit pas plus dure qu'une autre ; réplique du chef]
+const ENTREES={punk:[.5,'Lui cheveux pointus ! Moi vouloir pareil !'],rat:[1,'Troll sur un rat ! Et moi alors ? Sur rien !'],chev:[.7,'Lui tout en casseroles ! Taper fort !'],moto:[.8,'Lui faire vroum… sans moto ! Hihi !'],
+ dres:[.7,'Lui avoir un gobelin en laisse ! Libérez petit frère !'],phaco:[.5,'Gros cochon ! Gros cochon qui FONCE !'],rombo:[.5,'Lui tirer de LOIN ! Ça pas du jeu !']};
+let vedette=null,surScene=null;
+const arrivee=type=>BESTIAIRE.find(t=>t[0]===type)[2]-1,RECENTS=['dres','phaco','rombo'],inedit=t=>RECENTS.includes(t)&&!(S0.vus||[]).includes(t);
+// celui de l'étape ; sinon, pour une partie déjà avancée, un des derniers trolls ajoutés que le joueur n'a jamais croisé
+const quiEntre=()=>Object.keys(ENTREES).find(t=>arrivee(t)===niv)||RECENTS.find(t=>arrivee(t)<niv&&inedit(t))||null;
+function annonceTroll(){
+  if(!surScene||surScene.t>3.4)return;const t=surScene.t,a=Math.min(1,t*5,(3.4-t)*2.5),k=t<.28?1.5-.5*doux(t/.28):1,nom=BESTIAIRE.find(q=>q[0]===surScene.type)[1].toUpperCase();
+  x.save();x.globalAlpha=Math.max(0,a);x.translate(590,232);x.scale(k,k);ecrit('NOUVEAU TROLL !',0,-34,20,'#ffd34d','#2a1a14');ecrit(nom,0,0,nom.length>18?29:36,'#fff','#2a1a14','#7a2410');x.restore();
+}
 function creer(){
   const boss=NIVEAUX[niv][4]&&vague===NIVEAUX[niv][1]&&aTirer===1,pv=Math.round(Math.pow(1.23,d-1)+(d-1)*.35)*(boss?7:1);
   const choix=['rasta','rasta'];if(niv>=2)choix.push('punk');if(niv>=3)choix.push('rat');if(niv>=4)choix.push('chev');if(niv>=5)choix.push('moto');if(niv>=6)choix.push('dres');if(niv>=8)choix.push('phaco');if(niv>=10)choix.push('rombo');
-  const neuf=['dres','phaco','rombo'].find(t=>choix.includes(t)&&!(S0.vus||[]).includes(t));
-  const type=boss?'mont':neuf||choix[Math.floor(Math.random()*choix.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
+  const possibles=choix.filter(t=>!inedit(t));                 // un troll jamais vu attend sa vague d'entrée
+  const type=boss?'mont':vedette||possibles[Math.floor(Math.random()*possibles.length)],T=TYPES[type],vies=Math.max(1,Math.round(pv*(boss?1:T.pv)));
   const pvie=type==='chev'?Math.max(1,Math.round(vies*.75)):vies,bou=type==='chev'?Math.max(1,Math.round(vies*.5)):0;
   if(!(S0.vus||[]).includes(type)){S0.vus=[...(S0.vus||[]),type];sauver()}
-  if(neuf&&type===neuf)crier({dres:'Lui avoir un gobelin en laisse ! Libérez petit frère !',phaco:'Gros cochon ! Gros cochon qui FONCE !',rombo:'Lui tirer de LOIN ! Ça pas du jeu !'}[neuf],3.4);
+  if(vedette&&!surScene){surScene={type,t:0};crier(ENTREES[type][1],3.4)}
   if(boss)dire('boss',3,2.6);
   trolls.push({x:1010+avance(),x0:Math.random(),type,pv:pvie,max:pvie,vu:pvie,bou,boumax:bou,tot:pvie+bou,fant:pvie+bou,boss,t:boss?1.75:1,v:Math.min(150,42+d*5+Math.random()*18)*(boss?.6:1)*T.v,p:Math.random()*6,coup:.6,brule:1});
 }
@@ -1357,7 +1370,8 @@ function barreVie(m,px,py,l,hh){
 function maj(t){
   if(recharge>0&&recharge<=t)pretT=.4;pretT=Math.max(0,pretT-t);refus=Math.max(0,refus-t);recharge=Math.max(0,recharge-t);tir=Math.max(0,tir-t);attente-=t;
   arcs.forEach(o=>o.t-=t);arcs=arcs.filter(o=>o.t>0);
-  if(aTirer&&attente<=0){creer();aTirer--;attente=Math.max(.3,2.2-d*.17)}
+  if(aTirer&&attente<=0){const premier=!surScene;creer();aTirer--;attente=Math.max(.3,2.2-d*.17)*(vedette?1.5:1);if(vedette&&premier)attente=3}
+  if(surScene)surScene.t+=t;
   for(const m of trolls){
     m.p+=t*8;etats(m,t);
     const T=TYPES[m.type];special(m,T,t);
@@ -2275,7 +2289,7 @@ function dessin(){
   if(vise){const v=vitesse(),A=ARMES[arme()],[sx,sy]=depart();for(let i=1;i<=9;i++){const t=i*.07,px=sx+v.vx*t,py=sy+v.vy*t+G*A.g*t*t/2;
     if(recharge>0){x.globalAlpha=.55;rond(px,py,3,'#c7451d');x.globalAlpha=1}else{rond(px,py,6.5,'#2a1a14');rond(px,py,4.5,'#fff')}}}
   x.restore();
-  jaugeTir();bulleChef();
+  jaugeTir();annonceTroll();bulleChef();
   x.textAlign='center';x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
   degatsAffiches();
   x.textAlign='center';x.font='bold 24px ui-rounded,Trebuchet MS,sans-serif';
