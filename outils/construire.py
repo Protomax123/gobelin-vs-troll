@@ -4,6 +4,9 @@ import os,sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 import re,base64,hashlib,io,os,shutil,json
 src=open('jeu/gobelins-contre-trolls.html',encoding='utf-8').read()
+# code de la version, affiché dans les réglages : même code en test et en production = même jeu
+assert src.count("CODE='local'")==1
+src=src.replace("CODE='local'","CODE='"+hashlib.sha1(src.encode()).hexdigest()[:5]+"'")
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D+'/img');os.makedirs(D+'/icones')
 vus={}
 def sortir(m):
@@ -39,8 +42,8 @@ html=re.sub(r'<meta name="claude:search"[^>]*>\n?','',html)
 assert html.count('</head>')==1;html=html.replace('</head>',tetes)
 assert html.count('<body>')==1;html=html.replace('<body>','<body>\n<div id="tourne"><img src="icones/icone-192.png" alt="">Tourne ton téléphone !</div>')
 # en pause tant que le téléphone est droit
-o="if(actif&&!figer(t))maj(t*allure);";assert html.count(o)==1
-html=html.replace(o,"if(actif&&!DROIT.matches&&!figer(t))maj(t*allure);")
+o="if(actif&&!avancerPreparation()&&!figer(t))maj(t*allure);";assert html.count(o)==1
+html=html.replace(o,"if(actif&&!avancerPreparation()&&!DROIT.matches&&!figer(t))maj(t*allure);")
 o="function boucle(n){";html=html.replace(o,"const DROIT=matchMedia('(orientation:portrait) and (pointer:coarse)');\n"+o)
 # installer : bouton sur l'accueil tant que le jeu tourne dans le navigateur, et plein écran sur Android
 installe="""<style>
@@ -101,4 +104,5 @@ self.addEventListener('fetch',e=>{
   else e.respondWith(caches.match(r).then(x=>x||fetch(r)));
 });
 '''%(version,json.dumps(fichiers)))
+print('Version',re.search(r"VERSION='([^']+)'",src).group(1),'code',re.search(r"CODE='([^']+)'",src).group(1))
 print(len(vus),'images',os.path.getsize(D+'/index.html')//1024,'Ko page, version',version)

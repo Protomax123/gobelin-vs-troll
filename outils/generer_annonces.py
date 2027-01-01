@@ -74,4 +74,5 @@ def titre(nom, txt, large, haut):
     Image.fromarray(np.dstack([np.clip(o[..., :3], 0, 255), np.clip(o[..., 3], 0, 1) * 255]).astype(np.uint8)[:round(78 * E)]).save(D / f'{nom}.webp', quality=86, method=6)
 if __name__ == '__main__':
     titre('ti_trophee', 'NOUVEAU TROPHÉE !', 372, 46)
+    titre('ti_ultime', 'NIVEAU ULTIME', 330, 50)
     for n in NOMS: fait(n)
