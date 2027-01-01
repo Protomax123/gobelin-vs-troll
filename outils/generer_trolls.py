@@ -28,6 +28,13 @@ T = {
  'mont': dict(ech=.28, x=(35, 735, 1236, 1955), pos=(390, 985, 1750, 2100), pied=(610, 1140, 1900, 2255), leve=(1340, 290), bas=(1255, 1150),
   av=[231,967,246,956,283,949,288,985,305,968,312,1016,325,1001,340,1031,345,1045,345,1210,105,1210,105,1100,200,975], hav=(292,905), gav=(270,1022), cav=(285,1130),
   ar=[450,1030,456,1006,462,997,479,1017,495,962,524,1008,533,972,550,994,566,981,573,1007,577,978,599,996,640,1030,690,1060,690,1225,530,1225,470,1110,450,1060], har=(535,915), gar=(545,1062), car=(615,1130)),
+ 'dres': dict(ech=.2, x=(113, 697, 1296, 1870), pos=(470, 1080, 1705, 2210), pied=(540, 1190, 1840, 2300), leve=(1255, 325), bas=(1300, 1085),
+  av=[440,955,441,940,444,928,452,922,460,915,468,914,476,908,479,915,488,907,499,899,505,908,508,920,512,933,521,922,527,930,532,935,540,925,543,935,535,947,520,963,503,977,505,1000,503,1010,506,1030,490,1050,478,1075,475,1110,340,1110,340,1025,420,1030,425,990,437,975], hav=(490,880), gav=(462,968), cav=(455,1065),
+  ar=[504,978,522,964,536,948,541,955,555,959,600,985,610,1100,495,1100,495,1060,540,1040,530,1025,505,1007,504,1000], har=(535,880), gar=(545,985), car=(560,1050)),
+ 'rombo': dict(ech=.185, x=(36, 602, 1241, 1930), pos=(370, 979, 1645, 2180), pied=(555, 1170, 1835, 2245), leve=(605, 665), bas=(1258, 785),
+  av=[218,985,235,990,270,990,310,992,345,990,377,1001,365,1015,330,1045,325,1095,312,1125,290,1140,285,1215,120,1215,120,1110,195,1110,200,1060,212,1010], hav=(300,965), gav=(262,1045), cav=(255,1135),
+  ar=[380,1002,405,990,450,982,490,975,506,968,514,985,518,1002,530,1009,540,1012,548,1020,590,1050,615,1100,615,1225,475,1225,475,1130,450,1090,425,1060,395,1012], har=(455,965), gar=(490,1065), car=(548,1130)),
+ 'phaco': dict(ech=.22, x=(47, 693, 1170, 1971), pos=(370, 1040, 1660, 2225), pied=(370, 1040, 1660, 2225), leve=(1198, 340), bas=(1170, 845)),
  'rat': dict(ech=.205, x=(20, 672, 1172, 1945), pos=(390, 935, 1690, 2140), pied=(390, 1115, 1690, 2240), leve=(1185, 340), bas=(1185, 850))}
 def poly(p, f, ad=0):
     m = np.zeros(f, np.uint8); cv2.fillPoly(m, [np.array(p, np.int32).reshape(-1, 2)], 255)
@@ -99,17 +106,22 @@ def marche(nom, im):
         centre = ((J[0][2][0] + J[1][2][0]) / 2, J[0][2][1]); poser(o, tourner(torse, centre, .022 * np.sin(ph) - .01, 0, bob)); ims.append(o)
     return ims, sol, 4 * L * np.sin(A) * t['ech']
 
-def galop(im):
-    """le rat : quatre pattes, corps qui bondit, queue qui ondule"""
-    f = im.shape[:2]; sol = 1135; yy, xx = np.mgrid[0:f[0], 0:f[1]].astype(np.float32)
+def galop(im, R=None):
+    """une monture : quatre pattes, corps qui bondit, queue qui ondule ; R = réglages (le rat par défaut)"""
+    f = im.shape[:2]; yy, xx = np.mgrid[0:f[0], 0:f[1]].astype(np.float32)
     # contour retiré du corps, contour de la patte (épaule comprise), articulation, milieu, amplitude, phase, devant
     P = [([198,1003,222,1012,248,1036,240,1046,205,1052,170,1062,165,1130,105,1130,105,1070,150,1045,172,1030],)*2 + ((228,1008), -.05, .55, .5, 0),
          ([386,1057,400,1053,443,1037,456,1050,458,1075,420,1145,330,1145,330,1112,405,1080],)*2 + ((428,1012), -.15, .55, np.pi + .5, 0),
          ([262,1046,283,1034,330,1050,354,1054,337,1074,290,1087,262,1094,240,1150,175,1150,175,1095,225,1058], [262,1046,285,1022,292,985,322,962,358,980,374,1020,360,1050,337,1074,290,1087,262,1094,240,1150,175,1150,175,1095,225,1058], (332,1000), -.05, .58, 0, 1),
          ([592,983,625,983,680,1080,680,1118,596,1118,588,1040,560,1056,505,1048,500,1034,560,1040,588,1022], [480,910,535,880,575,925,592,983,625,983,680,1080,680,1118,596,1118,588,1040,560,1056,505,1048,478,1010], (535,955), .18, .46, np.pi, 1)]
+    sol, foulee, yt, ht, xq, yq, hq = 1135, 104, 800, 9, 555, 925, 22
+    if R: P, sol, foulee, yt, ht, xq, yq, hq = R
     corps = im.copy(); pat = []
     for ote, garde, o, mi, am, ph, dev in P:
-        mo = poly(ote, f); corps = ebarber(corps * (1 - mo[..., None]), mo); m = np.maximum(poly(garde, f, 7), mo) if dev else mo; j = im * m[..., None]
+        mo = poly(ote, f); corps = ebarber(corps * (1 - mo[..., None]), mo); m = np.maximum(poly(garde, f, 7), mo) if dev else mo
+        if dev and R:                                     # fondu seulement à l'intérieur du corps : au bord de la silhouette, la croupe disparaît avant lui
+            dedans = cv2.distanceTransform((im[..., 3] > 128).astype(np.uint8), cv2.DIST_L2, 5); m = np.maximum(m * np.clip((dedans - 22) / 16, 0, 1), mo)
+        j = im * m[..., None]
         if not dev:                                       # la patte du fond continue sous le ventre
             ys, xs = np.where((mo > .5) & (im[..., 3] > 200)); y0 = ys.min()
             for x in np.unique(xs):
@@ -117,18 +129,61 @@ def galop(im):
                 if y < y0 + 40 and j[y + 9, x, 3] > 200: j[y - 45:y + 9, x] = j[y + 9, x]
         pat.append((j, o, mi, am, ph, dev))
     a = corps[..., 3] > 60; lab, n = nd.label(a); s = np.bincount(lab.ravel()); s[0] = 0; corps *= (s[lab] > 300)[..., None]
-    queue = np.clip((xx - 555) / 110, 0, 1) * (yy < 925); troll = 1 / (1 + np.exp((yy - 800 + np.abs(xx - 380) * .1) / 14)) * (xx < 560); ims = []
+    queue = np.clip((xx - xq) / 110, 0, 1) * np.clip((yq - yy) / 12 + .5, 0, 1); troll = 1 / (1 + np.exp((yy - yt + np.abs(xx - 380) * .1) / 14)) * (xx < 560); ims = []
     for i in range(N):
         ph = 2 * np.pi * i / N; o = np.zeros_like(im); saut = -26 * max(0, np.sin(ph + .5)) + 6; tang = .06 * np.sin(ph - .4); C = (390, 1000)
         def patte(p, somb):
             j, oo, mi, am, q, _ = p; r = tourner(j, oo, mi + am * np.sin(ph + q)); r = tourner(r, C, tang, 0, saut); poser(o, ombrer(r, .72) if somb else r)
         for p in pat[:2]: patte(p, True)
-        dy = troll * 9 * np.sin(ph - 1.1) + queue * 22 * np.sin(ph - 1 - queue * 1.8); dx = queue * 8 * np.sin(ph - .4)
+        dy = troll * ht * np.sin(ph - 1.1) + queue * hq * np.sin(ph - 1 - queue * 1.8); dx = queue * 8 * np.sin(ph - .4)
         c = np.clip(cv2.remap(corps, (xx - dx).astype(np.float32), (yy - dy).astype(np.float32), cv2.INTER_LINEAR), 0, 255)
         poser(o, tourner(c, C, tang, 0, saut))
         for p in pat[2:]: patte(p, False)
         ims.append(o)
-    return ims, sol, 104
+    return ims, sol, foulee
+
+# le phacochère : mêmes articulations que le rat, en plus lourd
+_av = [300,1040,330,1050,350,1055,345,1066,300,1085,275,1095,255,1125,250,1145,230,1168,183,1168,183,1120,205,1100,225,1065]
+_ar = [577,985,590,988,612,985,645,1045,668,1080,668,1112,625,1112,600,1085,598,1060,585,1033,548,1045,515,1035]
+PHACO = ([([188,1003,200,1010,215,1022,230,1035,241,1040,235,1053,205,1062,172,1075,165,1105,150,1130,98,1130,98,1105,115,1070,145,1030,175,1012],) * 2 + ((215, 1018), -.05, .46, .5, 0),
+          ([398,1054,405,1053,440,1040,452,1032,464,1055,458,1080,428,1132,405,1144,353,1144,353,1110,395,1090,410,1065],) * 2 + ((430, 1020), -.10, .46, np.pi + .5, 0),
+          ([264,1044,275,1030] + _av, [264,1044,277,1024,285,985,315,960,350,980,352,1020,350,1055] + _av[6:], (322, 1000), -.05, .48, 0, 1),
+          (_ar + [500,1012,560,1010,575,1000], [490,1000,500,930,550,900,575,940] + _ar + [495,1012], (545, 965), .18, .40, np.pi, 1)], 1159, 118, 770, 5, 548, 890, 18)
+
+def sans_blanc(c):
+    """le blanc pris au piège dans les maillons d'une chaîne ou les lacets devient transparent"""
+    a = c[..., 3] > 200; b = a & (c[..., :3].min(2) > 232); lab, n = nd.label(b); t = np.bincount(lab.ravel()); t[0] = 0
+    q = cv2.dilate((t[lab] >= 14).astype(np.uint8), np.ones((3, 3), np.uint8)); return c * (1 - q[..., None]).astype(np.float32)
+
+# ---- le gobelin du dresseur : séparé du troll, il trottine à son rythme ; sa chaîne relie toujours le collier au gilet
+CHAINE = [236,946,252,930,275,908,296,893,303,884,312,874,318,865,334,840,349,812,362,793,368,779,388,779,385,800,371,817,358,840,342,868,320,895,296,920,270,947,248,960]
+GOB = [100,880,262,885,266,900,245,930,236,946,248,960,300,955,350,985,350,1100,100,1100]
+G_AV, G_AR = [196,1022,214,1030,221,1037,220,1044,228,1052,236,1095,168,1095,168,1065,200,1062], [273,1054,279,1040,277,1036,290,1040,297,1050,347,1050,347,1102,300,1102,300,1073,285,1069]
+COL_, GIL = np.float32([243, 952]), np.float32([377, 788])
+def gobelin(im):
+    """couches du gobelin : corps, patte avant, patte arrière"""
+    f = im.shape[:2]; corps = im.copy(); pat = []
+    for c, o in ((G_AR, (274, 1030)), (G_AV, (224, 1028))):
+        m = poly(c, f); j = im * m[..., None]; ys, xs = np.where((m > .5) & (im[..., 3] > 200)); y0 = ys.min()
+        for x in np.unique(xs):
+            y = ys[xs == x].min()
+            if y < y0 + 26 and j[y + 4, x, 3] > 200: j[y - 20:y + 4, x] = j[y + 4, x]
+        corps = ebarber(corps * (1 - m[..., None]), m); pat.append((j, o))
+    return corps, pat
+def trotte(couches, ph):
+    corps, pat = couches; o = np.zeros_like(corps); by = -7 * abs(np.sin(ph)) + 3; bx = 3 * np.sin(ph)
+    for (j, h), s in zip(pat, (1, -1)): poser(o, tourner(j, h, s * .5 * np.sin(ph), bx, by - 6 * max(0, s * np.cos(ph))))
+    a = .05 * np.sin(2 * ph); poser(o, tourner(corps, (250, 1030), a, bx, by)); p = pt(COL_, (250, 1030), a) + (bx, by); return o, p
+def dresseur(im):
+    f = im.shape[:2]; mc, mg = poly(CHAINE, f), poly(GOB, f); ch = im * mc[..., None]; gb = im * (mg * (1 - mc))[..., None]
+    troll = im * (1 - np.maximum(mc, mg))[..., None]; ims, sol, fo = marche('dres', troll); cg = gobelin(gb); out = []
+    for i, t in enumerate(ims):
+        g, p = trotte(cg, 4 * np.pi * i / N); ph = 2 * np.pi * i / N; gi = GIL + (0, -.018 * 207 * np.cos(2 * ph) * 2.2)
+        # similitude qui envoie collier et gilet à leur place du moment
+        a, b = complex(*(GIL - COL_)), complex(*(gi - p)); z = b / a; M = np.float32([[z.real, -z.imag, 0], [z.imag, z.real, 0]]); M[:, 2] = p - M[:, :2] @ COL_
+        o = np.zeros_like(t); poser(o, np.clip(cv2.warpAffine(ch, M, f[::-1], flags=cv2.INTER_LINEAR), 0, 255)); poser(o, t); poser(o, g); out.append(o)
+    seul = [trotte(cg, 2 * np.pi * i / 8)[0] for i in range(8)]
+    return out, sol, fo, seul
 
 def cadre(ims, dec):
     """boîte commune, autour du point des pieds"""
@@ -150,11 +205,21 @@ def planche(nom, ims, dec, ech, col, s):
 if __name__ == '__main__':
     J = D / 'trolls.json'; res = json.loads(J.read_text()) if J.exists() else {}
     for nom in sys.argv[1:] or T:
-        t = T[nom]; P = lire(nom); e = t['ech']; s = .55 if nom != 'mont' else .75
-        ims, sol, foulee = galop(P[0][:, :800]) if nom == 'rat' else marche(nom, P[0][:, :800])
+        t = T[nom]; P = lire(nom); e = t['ech']; s = .55 if nom != 'mont' else .75; bete = nom in ('rat', 'phaco')
+        if nom in ('dres', 'rombo'): P = [sans_blanc(p) for p in P]
+        if nom == 'dres': ims, sol, foulee, seul = dresseur(P[0][:, :800])
+        else: ims, sol, foulee = galop(P[0][:, :800], PHACO if nom == 'phaco' else None) if bete else marche(nom, P[0][:, :800])
         r = dict(m=planche(nom + '_m', ims, [(t['pos'][0], sol)] * N, e, COL, s), foulee=round(foulee))
-        so = [bas(P[k], t['pied'][k]) if nom != 'rat' else (0, 1168, 1135, 1165)[k] for k in range(4)]
-        r['a'] = planche(nom + '_a', P[1:], [(t['pos'][k], so[k]) for k in (1, 2, 3)], e, 3, s)
+        so = [{'rat': (0, 1168, 1135, 1165), 'phaco': (0, 1170, 1135, 1167)}[nom][k] if bete else bas(P[k], t['pied'][k]) for k in range(4)]
+        att, quand = P[1:], [1, 2, 3]
+        if nom == 'dres':
+            # une fois le troll mort, il tombe sans son gobelin, qui s'enfuit : planche à part
+            m = poly([1860, 830, 1990, 830, 2012, 905, 2207, 745, 2222, 768, 2105, 880, 2112, 930, 2052, 960, 2060, 985, 2120, 1000, 2120, 1110, 1860, 1110], P[3].shape[:2])
+            q = P[3] * (1 - m[..., None]); lab, n = nd.label(q[..., 3] > 60); b = np.bincount(lab.ravel()); b[0] = 0; att, quand = att + [q * (lab == b.argmax())[..., None]], quand + [3]
+            r['g'] = planche('dres_g', seul, [(255, 1096)] * 8, e, 8, s)
+            im = np.array(Image.open(D / 'planche_dres.jpg').convert('RGB'))[905:1045, 30:148]; a = detoure(im); a[:70, 82:] = False; a[108:, 76:] = False; fl = np.dstack([im * a[..., None], a * 255]).astype(np.float32)
+            Image.fromarray(reduire(fl, e * F * 1.6)).save(D / 'dres_f.webp', quality=90, method=6)
+        r['a'] = planche(nom + '_a', att, [(t['pos'][k], so[k]) for k in quand], e, len(att), s)
         r['leve'] = [round((t['leve'][0] - t['pos'][1]) * e), round((t['leve'][1] - so[1]) * e)]; r['bas'] = [round((t['bas'][0] - t['pos'][2]) * e), round((t['bas'][1] - so[2]) * e)]
         res[nom] = r; print(nom, r, flush=True)
     J.write_text(json.dumps(res, separators=(',', ':')))

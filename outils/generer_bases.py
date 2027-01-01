@@ -79,8 +79,11 @@ def fait(k):
     lum = (rgb @ np.float32([.3, .59, .11])) / 190.
     hsv = cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2HSV); vert = pas(44, 56, hsv[..., 0] * 2.)[..., None]
     piquet = (~sol) & (d > 2) & (a > 60); pierre = nd.binary_opening(piquet, cv2.getStructuringElement(2, (11, 9)).astype(bool)); pierre = nd.binary_dilation(pierre, iterations=2) & piquet
-    for w in range(4):
+    for w in range(6):
         if w == 0: c = rgb.copy()
+        elif w == 4:                                                     # mines : terre battue sombre, mousse éteinte
+            c = rgb * (1 - vert) * np.float32([.78, .70, .62]) + rgb * vert * np.float32([.72, .80, .62])
+        elif w == 5: c = rgb * (1 - vert) * np.float32([1.0, .93, .82]) + rgb * vert * np.float32([.86, 1.0, .70])
         elif w == 3: c = rgb * (1 - vert) * np.float32([.93, .84, .78]) + rgb * vert * np.float32([.72, .98, .72])
         else:
             c0, c1, c2 = map(C, MONDE[w]); l = np.clip(lum + (.06 if w == 2 else 0), 0, 1)[..., None]

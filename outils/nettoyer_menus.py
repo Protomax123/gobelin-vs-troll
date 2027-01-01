@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Enlève les anciens portraits peints dans les fonds du menu des gobelins.
-ressources/menus/ec_gob.webp : le menu, cartes et bac vides (le jeu y pose les médaillons du niveau en cours).
+ressources/menus/ec_gob.webp : le menu, cartes et bac (6 places) vides (le jeu y pose les médaillons du niveau en cours).
 ressources/menus/ec_fiche.webp : le panneau de la fiche seul, détouré, à poser sur le menu assombri."""
 import numpy as np, cv2
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
+POLICE = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
 D = Path(__file__).resolve().parent.parent / 'ressources' / 'menus'
 g = np.array(Image.open(D / 'ec_gob_dessin.png').convert('RGB')).astype(np.float32); src = g.copy()
 CX, CY, CW, CH = 112, 178, 326, 272                         # carte de Seb, avec une marge
@@ -62,6 +63,26 @@ rond = cv2.GaussianBlur(mm, (0, 0), 1.6); mm[20:] = 1; mm[:16, :] *= 1; mm[:, 0]
 g[746:900, 484:1116] = g[746:900, 484:1116] * (1 - mm) + L * mm
 # trait horizontal d'une ancienne retouche, au-dessus du bac
 fl = cv2.GaussianBlur(g, (0, 0), sigmaX=.5, sigmaY=3); q = np.clip(1 - np.abs(np.arange(900) - 752) / 7, 0, 1)[:, None, None]; g[:, 350:1250] = (g * (1 - q) + fl * q)[:, 350:1250]
+# ---- carte du Sapeur (encore enchaînée) -> carte vide du Bulldozer, sur le modèle de celle de Looping
+x4, y4 = pos[4]; x6, y6 = x4 - 700, y4 - 2; carte = g[y4:y4 + CH, x4:x4 + CW].copy()
+c0, c1, l0, l1 = 92, 236, 226, 258                          # texte de la plaque : effacé ligne par ligne, puis réécrit
+ga, dr = carte[l0:l1, c0 - 8:c0].mean(1), carte[l0:l1, c1:c1 + 8].mean(1); u = np.linspace(0, 1, c1 - c0)[None, :, None]; carte[l0:l1, c0:c1] = ga[:, None] * (1 - u) + dr[:, None] * u + rng.normal(size=(l1 - l0, c1 - c0, 1)) * 1.2
+t = Image.new('L', (CW * 4, CH * 4)); ImageDraw.Draw(t).text((164 * 4, 243 * 4), 'Bulldozer', font=ImageFont.truetype(POLICE, 26 * 4), fill=255, anchor='mm'); t = np.array(t.resize((CW, CH), Image.LANCZOS)).astype(np.float32)[..., None] / 255
+carte = carte * (1 - t) + np.array([52, 32, 22], np.float32) * t
+g[y6:y6 + CH, x6:x6 + CW] = g[y6:y6 + CH, x6:x6 + CW] * (1 - fm) + carte * fm
+# ---- bac élargi pour 6 gobelins : le bois du milieu est étiré, les deux bouts en fer sont écartés de DX de chaque côté
+DX, ss = 163, 4; av = g.copy()
+def pochoir(pts, trou=None):
+    i = Image.new('L', (1600 * ss, 900 * ss)); d = ImageDraw.Draw(i); d.polygon([((x + .5) * ss, (y + .5) * ss) for x, y in pts], fill=255)
+    if trou: d.polygon([((x + .5) * ss, (y + .5) * ss) for x, y in trou], fill=0)
+    return np.array(i.resize((1600, 900), Image.LANCZOS)).astype(np.float32)[..., None] / 255
+BOUT = [(366.5,905),(366.5,867),(372,861),(392,861),(392,857),(397,854),(398,848),(403,838),(411,830),(421,826),(429,825.5),(431,822),(438,820.5),(438,809),(435.5,807),(435.5,772),(446,761),(483,761),(482,770),(480,777),(469,780),(461,786),(459,793),(459,804),(455.5,809),(455.5,869),(459,871),(461,880),(472,886),(473.5,905)]
+TROU = [(415,859),(416,852),(420,846),(429,843),(431,845),(438,846),(439.5,862.5),(418,862.5),(418,860)]
+z0, z1 = 450 - DX, 1150 + DX; g[763:900, z0:z1] = cv2.resize(av[763:900, 490:1110], (z1 - z0, 137), interpolation=cv2.INTER_CUBIC)
+g[760:763, z0:z1] = g[760:763, z0:z1] * .5 + cv2.resize(av[760:763, 490:1110], (z1 - z0, 3)) * .5
+for sens in (-1, 1):
+    mir = lambda P: P if sens < 0 else [(1599 - x, y) for x, y in P]
+    k = np.roll(pochoir(mir(BOUT), mir(TROU)), sens * DX, 1); g = g * (1 - k) + np.roll(av, sens * DX, 1) * k
 Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).save(D / 'ec_gob.webp', quality=88, method=6)
 
 # ---- panneau de la fiche
