@@ -389,15 +389,19 @@ function debutLecon(){
 }
 const VISE='Pose ton doigt, tire vers l’arrière, puis lâche !';
 function figer(t){
-  if(!tu)return false;tu.t+=t;const m=trolls[0];
-  if(tu.k==='attend'&&m&&m.x<740)lecon('viser','Un troll ! '+VISE);
+  if(!tu)return false;tu.t+=t;const m=trolls[0],occupe=vise||rochers.length;
+  // pendant une leçon le temps est arrêté, mais l'arme se recharge quand même : sinon on ne pourrait plus jamais tirer
+  if(tu.k==='viser'&&recharge>0)recharge=Math.max(0,recharge-t);
+  // le joueur a tiré sans attendre : on le laisse finir son geste, et s'il a déjà touché, la leçon de tir est faite
+  if(tu.k==='attend'&&tu.touche&&!occupe){recharge=rechargeMax*.75;lecon('jauge','DANS LA TRONCHE ! Maintenant, attends que la jauge soit VERTE pour retirer.',{rond:[329,38,78],tape:1})}
+  else if(tu.k==='attend'&&m&&m.x<(occupe?500:740)){recharge=0;lecon('viser','Un troll ! '+VISE)}
   else if(tu.k==='vol'){
     if(rochers.length)tu.lx=rochers[0].x;
     else if(tu.touche){recharge=rechargeMax*.75;lecon('jauge','DANS LA TRONCHE ! Maintenant, attends que la jauge soit VERTE pour retirer.',{rond:[329,38,78],tape:1})}
     else if(tu.t>.2){recharge=0;lecon('viser',m&&tu.lx<m.x?'Trop court ! Tire plus loin en arrière.':'Trop long ! Tire un peu moins en arrière.')}
   }
-  else if(tu.k==='attendSeb'&&m&&(trolls.length>1&&m.x<700||m.x<520)){const i=S0.equipe.indexOf('cracheur');lecon('seb','Ils arrivent à plusieurs ! Touche Seb, il va tout brûler !',{rond:[...boutonsDe()[i],56],i})}
-  else if(tu.k==='attendFeu'&&m&&m.x<760)lecon('feu','Ici, tu choisis tes boulets. Le rasta déteste le FEU ! Les autres points faibles sont dans le livre des trolls.',{rond:[MUNI_X(.5),503,66],tape:1});
+  else if(tu.k==='attendSeb'&&m&&(trolls.length>1&&m.x<700||m.x<520)&&(!vise||m.x<460)){const i=S0.equipe.indexOf('cracheur');lecon('seb','Ils arrivent à plusieurs ! Touche Seb, il va tout brûler !',{rond:[...boutonsDe()[i],56],i})}
+  else if(tu.k==='attendFeu'&&m&&m.x<760&&(!vise||m.x<560))lecon('feu','Ici, tu choisis tes boulets. Le rasta déteste le FEU ! Les autres points faibles sont dans le livre des trolls.',{rond:[MUNI_X(.5),503,66],tape:1});
   else if(!tu.fige&&tu.txt&&tu.t>5)tu=null;
   return!!(tu&&tu.fige);
 }
@@ -493,7 +497,7 @@ function roue(){
   x.restore();
 }
 // numéro affiché dans les réglages : à augmenter à chaque mise en production (outils/verifier_version.py le contrôle) ; CODE est rempli par construire.py
-const VERSION='9',VERSION_DATE='1er janvier 2027',CODE='0f341';
+const VERSION='10',VERSION_DATE='1er janvier 2027',CODE='70f80';
 function numeroVersion(){el('p','Version '+VERSION+(/^deploy-preview|^test--/.test(location.hostname)?' (site de TEST)':'')+' · '+VERSION_DATE+' · code '+CODE,contenu).className='numero';if(VITESSE.n>60)el('p','Fluidité du combat : '+Math.round(1000*VITESSE.n/VITESSE.t)+' images par seconde, '+VITESSE.lents+' à-coup'+(VITESSE.lents>1?'s':''),contenu).className='numero'}
 const VITESSE={n:0,t:0,lents:0};                                       // mesurée pendant le combat seulement, remise à zéro à chaque étape
 function reglages(){
